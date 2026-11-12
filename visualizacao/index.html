@@ -1546,6 +1546,28 @@
     .log-item.log-error { border-color: var(--color-danger); background: rgba(239, 68, 68, 0.08); }
     .log-item.log-consultas { border-color: #10b981; background: rgba(16, 185, 129, 0.08); color: #34d399; }
 
+    .badge-http {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-right: 4px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+    .badge-http.badge-get {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .badge-http.badge-post {
+      background: rgba(249, 115, 22, 0.22);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.45);
+    }
+
     /* Footer */
     footer {
       padding: 0.2rem 1.25rem;
@@ -5668,7 +5690,7 @@
           break;
 
         case 'query_executed':
-          addLog(d.timestamp, `[CONSULTA MÉDICA - ${d.medico_nome || 'Dr. Carlos'}] Prontuário Paciente #${d.paciente_id} ➔ Atendido por ${d.server_id} em ${d.latencia_ms}ms (${d.total_registros} reg)`, 'consultas');
+          addLog(d.timestamp, `<span class="badge-http badge-get">HTTP GET</span> <strong>/dados/${d.paciente_id}</strong> [${d.medico_nome || 'Dr. Carlos'}] ➔ Atendido por ${d.server_id} em ${d.latencia_ms}ms (${d.total_registros} reg)`, 'consultas');
           if (metricQueries) metricQueries.textContent = d.query_contadores ? d.query_contadores.total : (parseInt(metricQueries.textContent || 0) + 1);
           if (metricQueryLat && d.latencia_ms) metricQueryLat.textContent = `${d.latencia_ms}ms`;
           animarConsultaNoDiagrama(d.medico_id || '1', d.server_id, d.paciente_id, d.latencia_ms);
@@ -5713,7 +5735,7 @@
           const activeMedSend = document.getElementById(`node-medico-${medIdSend}`) || nodeClient;
           if (activeMedSend) activeMedSend.classList.add('active-node');
           setStatus(`Produtor [${d.medico || 'Médico'}] preparando telemetria #${d.numero}...`, 'busy');
-          addLog(d.timestamp, `[Produtor - ${d.medico || 'Médico'}] Telemetria #${d.numero} → Envio ao Kafka MOM (:9092)`, 'client');
+          addLog(d.timestamp, `<span class="badge-http badge-post">HTTP POST</span> <strong>/dados</strong> [${d.medico || 'Médico'}] Telemetria #${d.numero} → Envio ao Kafka MOM (:9092)`, 'client');
           const pipeWriteM = document.getElementById(`pipe-write-m${medIdSend}`) || pipeClientMw;
           if (pipeWriteM) pipeWriteM.classList.add('active-write-flow');
           animatePacketAlongPath(pipeWriteM, 300, () => {
@@ -5761,7 +5783,7 @@
           if (sNumRecv === '03') nodeS3.classList.add('active-node');
           if (sNumRecv === '04') nodeS4.classList.add('active-node');
           setStatus(`${d.server_id} (: ${d.porta}) processando requisição #${d.numero}...`, 'busy');
-          addLog(d.timestamp, `[${d.server_id}] Requisição recebida e validada via Pydantic`, `s${parseInt(sNumRecv)}`);
+          addLog(d.timestamp, `<span class="badge-http badge-post">HTTP POST</span> [${d.server_id}] Requisição recebida e validada via Pydantic`, `s${parseInt(sNumRecv)}`);
           break;
 
         case 'db_saving':
@@ -5834,7 +5856,7 @@
           clearActiveNodes();
           setStatus(`Requisição #${d.numero} concluída com sucesso (HTTP 200 OK)`, 'ready');
           updateMetrics(d.contadores);
-          addLog(d.timestamp, `[HTTP 200 OK] Registro #${d.numero} gravado por ${d.server_id}`, 'complete');
+          addLog(d.timestamp, `<span class="badge-http badge-post">HTTP POST</span> [200 OK] Registro #${d.numero} gravado por ${d.server_id}`, 'complete');
           break;
 
         case 'escala_alterada':
