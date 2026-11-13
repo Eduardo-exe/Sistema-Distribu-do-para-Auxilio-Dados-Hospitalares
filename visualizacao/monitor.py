@@ -280,56 +280,62 @@ class TesteCargaManager:
                 if mid in records_por_med:
                     records_por_med[mid].append(r)
 
-        queue = asyncio.Queue()
-        for i in range(total):
-            # Determina o médico associado (1: Carlos, 2: Beatriz, 3: Lucas)
-            med_id = str((i % 3) + 1)
-            med_cfg = MEDICOS_CONFIG.get(med_id, MEDICOS_CONFIG["1"])
+        current_req_idx = 0
+        counter_lock = asyncio.Lock()
+        last_broadcast_time = 0.0
+        broadcast_lock = asyncio.Lock()
 
-            # Determina se esta requisição é busca ou envio
-            if tipo == "busca":
-                is_busca = True
-            elif tipo == "envio":
-                is_busca = False
-            elif tipo == "concorrente":
-                # Concorrente total: alterna busca e envio mantendo equilíbrio entre os 3 médicos
-                is_busca = (i % 2 == 0)
-            else:
-                # misto
-                is_busca = (i % 2 == 0)
-
-            # Determina paciente_id para busca real no banco
-            if self.state.current_index > 0 and self.state.records:
-                idx = i % min(self.state.current_index, len(self.state.records))
-                pid = int(self.state.records[idx].get("paciente_id", ((i * 7) % 50) + 1))
-            else:
-                pid = ((i * 7) % 50) + 1
-
-            # Obter registro real do dataset do médico para envio
-            pool = records_por_med.get(med_id) or self.state.records
-            if pool:
-                record = dict(pool[i % len(pool)])
-            else:
-                record = {}
-            if record:
-                record["medico_id"] = med_id
-                record["medico"] = med_cfg["nome"]
-                record["dataset_nome"] = med_cfg.get("dataset", "dataset.csv")
-
-            queue.put_nowait((i + 1, med_id, pid, record, is_busca))
+        # Ajuste de concorrência conforme volume
+        if total > 5000:
+            concurrency = max(concurrency, 25)
 
         sem = asyncio.Semaphore(concurrency)
-        counter_lock = asyncio.Lock()
 
-        async with httpx.AsyncClient(timeout=10.0, limits=httpx.Limits(max_connections=35, max_keepalive_connections=20)) as client:
+        async with httpx.AsyncClient(timeout=10.0, limits=httpx.Limits(max_connections=50, max_keepalive_connections=35)) as client:
             async def worker():
-                while self.running and not queue.empty():
-                    try:
-                        num, med_id, pid, record, is_busca = queue.get_nowait()
-                    except asyncio.QueueEmpty:
-                        break
+                nonlocal current_req_idx, last_broadcast_time
+                while self.running:
+                    async with counter_lock:
+                        if current_req_idx >= total:
+                            break
+                        i = current_req_idx
+                        current_req_idx += 1
+                        num = current_req_idx
 
+                    # Determina o médico associado (1: Carlos, 2: Beatriz, 3: Lucas)
+                    med_id = str((i % 3) + 1)
                     med_cfg = MEDICOS_CONFIG.get(med_id, MEDICOS_CONFIG["1"])
+
+                    # Determina se esta requisição é busca ou envio
+                    if tipo == "busca":
+                        is_busca = True
+                    elif tipo == "envio":
+                        is_busca = False
+                    elif tipo == "concorrente":
+                        # Concorrente total: alterna busca e envio mantendo equilíbrio entre os 3 médicos
+                        is_busca = (i % 2 == 0)
+                    else:
+                        # misto
+                        is_busca = (i % 2 == 0)
+
+                    # Determina paciente_id para busca real no banco
+                    if self.state.current_index > 0 and self.state.records:
+                        idx = i % min(self.state.current_index, len(self.state.records))
+                        pid = int(self.state.records[idx].get("paciente_id", ((i * 7) % 50) + 1))
+                    else:
+                        pid = ((i * 7) % 50) + 1
+
+                    # Obter registro real do dataset do médico para envio
+                    pool = records_por_med.get(med_id) or self.state.records
+                    if pool:
+                        record = dict(pool[i % len(pool)])
+                    else:
+                        record = {}
+                    if record:
+                        record["medico_id"] = med_id
+                        record["medico"] = med_cfg["nome"]
+                        record["dataset_nome"] = med_cfg.get("dataset", "dataset.csv")
+
                     inicio = time.time()
                     server_id = "?"
                     http_code = 0
@@ -408,30 +414,46 @@ class TesteCargaManager:
                             for sid, cnt in self.contadores.items():
                                 distribuicao[sid] = round(cnt * 100 / sucesso, 1)
 
-                    await self.state.broadcast("teste_carga_progresso", {
-                        "numero": num,
-                        "total": total,
-                        "tipo": "busca" if is_busca else "envio",
-                        "medico_id": med_id,
-                        "medico_nome": med_cfg["nome"],
-                        "medico_setor": med_cfg.get("setor", "Geral"),
-                        "medico_icone": med_cfg.get("icone", "🩺"),
-                        "paciente_id": pid,
-                        "server_id": server_id,
-                        "latencia_ms": latencia_ms,
-                        "http_code": http_code,
-                        "erro": erro,
-                        "media_ms": media_ms,
-                        "erros": self.erros,
-                        "contadores": self.contadores,
-                        "contadores_medicos": self.contadores_medicos,
-                        "distribuicao": distribuicao,
-                        "adaptive_strategy": strat,
-                        "timestamp": datetime.now().strftime("%H:%M:%S"),
-                    })
-                    queue.task_done()
-                    # Intervalo suave para streaming SSE e renderização fluida no navegador (60fps)
-                    await asyncio.sleep(0.02)
+                    # Taxa de atualização adaptativa de SSE para não sobrecarregar o navegador com grandes volumes
+                    agora = time.time()
+                    deve_notificar = (
+                        total <= 300 or
+                        num == 1 or
+                        num == total or
+                        (agora - last_broadcast_time >= 0.035)
+                    )
+
+                    if deve_notificar:
+                        async with broadcast_lock:
+                            agora_b = time.time()
+                            if agora_b - last_broadcast_time >= 0.030 or num == total or num <= 10:
+                                last_broadcast_time = agora_b
+                                await self.state.broadcast("teste_carga_progresso", {
+                                    "numero": num,
+                                    "total": total,
+                                    "tipo": "busca" if is_busca else "envio",
+                                    "medico_id": med_id,
+                                    "medico_nome": med_cfg["nome"],
+                                    "medico_setor": med_cfg.get("setor", "Geral"),
+                                    "medico_icone": med_cfg.get("icone", "🩺"),
+                                    "paciente_id": pid,
+                                    "server_id": server_id,
+                                    "latencia_ms": latencia_ms,
+                                    "http_code": http_code,
+                                    "erro": erro,
+                                    "media_ms": media_ms,
+                                    "erros": self.erros,
+                                    "contadores": self.contadores,
+                                    "contadores_medicos": self.contadores_medicos,
+                                    "distribuicao": distribuicao,
+                                    "adaptive_strategy": strat,
+                                    "timestamp": datetime.now().strftime("%H:%M:%S"),
+                                })
+
+                    if total <= 100:
+                        await asyncio.sleep(0.02)
+                    elif total <= 1000:
+                        await asyncio.sleep(0.003)
 
             workers = [asyncio.create_task(worker()) for _ in range(concurrency)]
             await asyncio.gather(*workers)
@@ -1920,10 +1942,10 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
 
     @app.post("/api/teste-carga/iniciar")
     async def api_teste_carga_iniciar(total: int = 30, tipo: str = "busca"):
-        """Inicia o teste de carga integrado com N requisições (busca multi-médicos, envio ou misto)."""
+        """Inicia o teste de carga integrado com N requisições (até 3.000.000)."""
         if teste_carga.running:
             return JSONResponse(status_code=409, content={"status": "ocupado", "detail": "Teste de carga já em execução"})
-        total = max(1, min(total, 5000))
+        total = max(1, min(total, 3_000_000))
         teste_carga.task = asyncio.create_task(teste_carga.executar(total, tipo=tipo))
         return {"status": "iniciado", "total": total, "tipo": tipo}
 

@@ -114,3 +114,4 @@ def _escrever_dataset(caminho_saida: str, header: list, rows_base: list, total_a
 
 if __name__ == "__main__":
     gerar_datasets()
+
