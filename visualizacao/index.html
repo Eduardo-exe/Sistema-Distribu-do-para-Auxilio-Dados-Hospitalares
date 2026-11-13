@@ -4652,9 +4652,9 @@
       </div>
 
       <!-- Request Count Config -->
-      <div class="tc-config">
-        <span class="tc-config-label">Requisições:</span>
-        <div class="tc-chips">
+      <div class="tc-config" style="margin-bottom: 0.75rem;">
+        <span class="tc-config-label" style="min-width: 95px;">Requisições:</span>
+        <div class="tc-chips" id="tc-count-chips">
           <button class="tc-chip" data-val="10">10</button>
           <button class="tc-chip selected" data-val="30">30</button>
           <button class="tc-chip" data-val="50">50</button>
@@ -4662,6 +4662,19 @@
           <button class="tc-chip" data-val="200">200</button>
         </div>
         <input type="number" id="tc-custom-count" class="tc-input-custom" placeholder="N" min="1" max="3000000" title="Valor personalizado (até 3.000.000)">
+      </div>
+
+      <!-- Concorrência (Conexões Simultâneas) -->
+      <div class="tc-config" style="margin-bottom: 1.25rem;">
+        <span class="tc-config-label" style="min-width: 95px;">Concorrência:</span>
+        <div class="tc-chips" id="tc-concurrency-chips">
+          <button class="tc-chip selected" data-concurrency="6" title="Padrão suave (6 conexões simultâneas)">6</button>
+          <button class="tc-chip" data-concurrency="20" title="Moderado (20 conexões simultâneas)">20</button>
+          <button class="tc-chip" data-concurrency="50" title="Alto (50 conexões simultâneas)">50</button>
+          <button class="tc-chip" data-concurrency="100" title="Extremo (100 conexões simultâneas)">100</button>
+          <button class="tc-chip" data-concurrency="200" title="Rajada Burst Máxima (200 conexões simultâneas)">200 (Burst)</button>
+        </div>
+        <input type="number" id="tc-custom-concurrency" class="tc-input-custom" placeholder="Conc" min="1" max="200" title="Concorrência personalizada (1 a 200)" style="width: 70px;">
       </div>
 
       <!-- Action Buttons -->
@@ -6456,8 +6469,10 @@
     const modalLoadTest = document.getElementById('modal-load-test');
     const tcModalClose = document.getElementById('tc-modal-close');
     const tcConcluidoBanner = document.getElementById('tc-concluido-banner');
-    const tcChips = document.querySelectorAll('.tc-chip');
+    const tcCountChips = document.querySelectorAll('#tc-count-chips .tc-chip');
+    const tcConcurrencyChips = document.querySelectorAll('#tc-concurrency-chips .tc-chip');
     const tcCustomCount = document.getElementById('tc-custom-count');
+    const tcCustomConcurrency = document.getElementById('tc-custom-concurrency');
     const tcBtnStart = document.getElementById('tc-btn-start');
     const tcBtnStop = document.getElementById('tc-btn-stop');
 
@@ -6483,12 +6498,13 @@
     const tcLogTerminal = document.getElementById('tc-log-terminal');
 
     let tcSelectedCount = 30;
+    let tcSelectedConcurrency = 6;
     let tcBenchmarkStartTime = null;
 
     // Configuração de quantidade (Chips e Input personalizado)
-    tcChips.forEach(chip => {
+    tcCountChips.forEach(chip => {
       chip.addEventListener('click', () => {
-        tcChips.forEach(c => c.classList.remove('selected'));
+        tcCountChips.forEach(c => c.classList.remove('selected'));
         chip.classList.add('selected');
         if (tcCustomCount) tcCustomCount.value = '';
         tcSelectedCount = parseInt(chip.dataset.val);
@@ -6499,8 +6515,28 @@
       tcCustomCount.addEventListener('input', () => {
         const val = parseInt(tcCustomCount.value);
         if (val && val > 0) {
-          tcChips.forEach(c => c.classList.remove('selected'));
+          tcCountChips.forEach(c => c.classList.remove('selected'));
           tcSelectedCount = val;
+        }
+      });
+    }
+
+    // Configuração de concorrência (Chips e Input personalizado)
+    tcConcurrencyChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        tcConcurrencyChips.forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        if (tcCustomConcurrency) tcCustomConcurrency.value = '';
+        tcSelectedConcurrency = parseInt(chip.dataset.concurrency);
+      });
+    });
+
+    if (tcCustomConcurrency) {
+      tcCustomConcurrency.addEventListener('input', () => {
+        const val = parseInt(tcCustomConcurrency.value);
+        if (val && val > 0) {
+          tcConcurrencyChips.forEach(c => c.classList.remove('selected'));
+          tcSelectedConcurrency = Math.min(200, Math.max(1, val));
         }
       });
     }
@@ -6562,6 +6598,13 @@
         }
         if (!count || count < 1) count = 30;
 
+        let conc = tcSelectedConcurrency;
+        if (tcCustomConcurrency && tcCustomConcurrency.value) {
+          const c = parseInt(tcCustomConcurrency.value);
+          if (c > 0) conc = Math.min(200, Math.max(1, c));
+        }
+        if (!conc || conc < 1) conc = 6;
+
         tcBtnStart.disabled = true;
         if (tcBtnStop) tcBtnStop.disabled = false;
         if (tcConcluidoBanner) tcConcluidoBanner.classList.remove('visible');
@@ -6583,7 +6626,7 @@
         tcBenchmarkStartTime = Date.now();
 
         try {
-          const res = await fetch(`${API_BASE}/api/teste-carga/iniciar?total=${count}&tipo=${tcCurrentMode}`, { method: 'POST' });
+          const res = await fetch(`${API_BASE}/api/teste-carga/iniciar?total=${count}&tipo=${tcCurrentMode}&concurrency=${conc}`, { method: 'POST' });
           const json = await res.json();
           if (json.status === 'ocupado') {
             appendTcLog(`⚠️ ${json.detail}`, '#fbbf24');
@@ -6631,8 +6674,9 @@
       const modoLabel = d.tipo === 'busca' ? '🔍 Busca Concorrente dos Médicos no Banco de Dados (Read Path)' :
                         (d.tipo === 'envio' ? '📤 Envio de Telemetria Médica do Dataset (Write Path)' :
                         (d.tipo === 'concorrente' ? '👥 3 Médicos Simultâneos (Envio + Busca)' : '🔄 Misto (Busca + Envio)'));
-      appendTcLog(`[${d.timestamp}] 🚀 Benchmark iniciado: ${modoLabel} com ${d.total} requisições!`, '#60a5fa');
-      setStatus(`Teste de carga em andamento (${d.total} reqs)...`, 'busy');
+      const concLabel = d.concurrency ? ` com concorrência=${d.concurrency}` : '';
+      appendTcLog(`[${d.timestamp}] 🚀 Benchmark iniciado: ${modoLabel} com ${d.total} requisições${concLabel}!`, '#60a5fa');
+      setStatus(`Teste de carga em andamento (${d.total} reqs, conc: ${d.concurrency || 6})...`, 'busy');
     }
 
     let tcProgressPending = false;

@@ -188,3 +188,27 @@ class TestMonitor:
         assert any(v["vm_name"] == "vm-servidor-04" for v in data["vms"])
         assert any(v["ip"] == "192.168.56.16" for v in data["vms"])
         assert data["network_subnet"] == "192.168.56.0/24"
+
+    def test_teste_carga_concorrencia_e_elementos_html(self, monitor_client):
+        # Verifica se os novos elementos de concorrência e modos estão presentes no HTML
+        resp_html = monitor_client.get("/")
+        assert resp_html.status_code == 200
+        html = resp_html.text
+        assert "tc-concurrency-chips" in html
+        assert "tc-custom-concurrency" in html
+        assert "tc-count-chips" in html
+        assert "200 (Burst)" in html
+        assert "tc-mode-concorrente" in html
+
+        # Inicia teste de carga com concorrência personalizada
+        resp = monitor_client.post("/api/teste-carga/iniciar?total=5&tipo=busca&concurrency=50")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "iniciado"
+        assert data["total"] == 5
+        assert data["tipo"] == "busca"
+        assert data["concurrency"] == 50
+
+        # Parar para limpar
+        resp_parar = monitor_client.post("/api/teste-carga/parar")
+        assert resp_parar.status_code == 200

@@ -291,7 +291,9 @@ class TesteCargaManager:
 
         sem = asyncio.Semaphore(concurrency)
 
-        async with httpx.AsyncClient(timeout=10.0, limits=httpx.Limits(max_connections=50, max_keepalive_connections=35)) as client:
+        limits_conn = max(concurrency + 50, 250)
+        limits_keep = max(concurrency + 20, 100)
+        async with httpx.AsyncClient(timeout=10.0, limits=httpx.Limits(max_connections=limits_conn, max_keepalive_connections=limits_keep)) as client:
             async def worker():
                 nonlocal current_req_idx, last_broadcast_time
                 while self.running:
@@ -450,10 +452,11 @@ class TesteCargaManager:
                                     "timestamp": datetime.now().strftime("%H:%M:%S"),
                                 })
 
-                    if total <= 100:
-                        await asyncio.sleep(0.02)
-                    elif total <= 1000:
-                        await asyncio.sleep(0.003)
+                    if concurrency <= 10:
+                        if total <= 100:
+                            await asyncio.sleep(0.02)
+                        elif total <= 1000:
+                            await asyncio.sleep(0.003)
 
             workers = [asyncio.create_task(worker()) for _ in range(concurrency)]
             await asyncio.gather(*workers)
@@ -1941,13 +1944,14 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
     teste_carga = TesteCargaManager(state)
 
     @app.post("/api/teste-carga/iniciar")
-    async def api_teste_carga_iniciar(total: int = 30, tipo: str = "busca"):
-        """Inicia o teste de carga integrado com N requisições (até 3.000.000)."""
+    async def api_teste_carga_iniciar(total: int = 30, tipo: str = "busca", concurrency: int = 6):
+        """Inicia o teste de carga integrado com N requisições (até 3.000.000) e concorrência configurável (1 a 200)."""
         if teste_carga.running:
             return JSONResponse(status_code=409, content={"status": "ocupado", "detail": "Teste de carga já em execução"})
         total = max(1, min(total, 3_000_000))
-        teste_carga.task = asyncio.create_task(teste_carga.executar(total, tipo=tipo))
-        return {"status": "iniciado", "total": total, "tipo": tipo}
+        concurrency = max(1, min(concurrency, 200))
+        teste_carga.task = asyncio.create_task(teste_carga.executar(total, tipo=tipo, concurrency=concurrency))
+        return {"status": "iniciado", "total": total, "tipo": tipo, "concurrency": concurrency}
 
     @app.post("/api/teste-carga/parar")
     async def api_teste_carga_parar():
