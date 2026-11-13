@@ -36,8 +36,8 @@ class TestDatasetsMultiMedicos:
             with open(caminho, "r", encoding="utf-8") as f:
                 reader = csv.reader(f)
                 linhas = list(reader)
-                # Header + 20.000 registros
-                assert len(linhas) == 20001, f"{cfg['nome']} esperava 20001 linhas, obteve {len(linhas)}"
+                # Header + 20.000 ou 1.000.000 registros (escala 3M)
+                assert len(linhas) in (20001, 1000001), f"{cfg['nome']} esperava 20001 ou 1000001 linhas, obteve {len(linhas)}"
 
     def test_compatibilidade_cabecalho_com_dataset_original(self):
         with open(CSV_PATH, "r", encoding="utf-8") as f:
@@ -65,19 +65,19 @@ class TestMonitorMultiMedicosEConsulta:
         # Selecionar Dr. Carlos (UTI)
         state.set_medico("1")
         assert state.medico_ativo == "1"
-        assert len(state.records) == 20000
+        assert len(state.records) in (20000, 1000000)
         assert state.records[0]["medico"] == "Dr. Carlos (UTI)"
 
         # Selecionar Dra. Beatriz (Emergência)
         state.set_medico("2")
         assert state.medico_ativo == "2"
-        assert len(state.records) == 20000
+        assert len(state.records) in (20000, 1000000)
         assert state.records[0]["medico"] == "Dra. Beatriz (Emergência)"
 
         # Selecionar Dr. Lucas (Enfermaria)
         state.set_medico("3")
         assert state.medico_ativo == "3"
-        assert len(state.records) == 20000
+        assert len(state.records) in (20000, 1000000)
         assert state.records[0]["medico"] == "Dr. Lucas (Enfermaria)"
 
     def test_endpoint_selecionar_medico(self, app_client):

@@ -55,8 +55,12 @@ for arg in "$@"; do
     fi
 done
 
-# 3. Criar pastas necessárias
-mkdir -p databases logs
+# 3. Criar pastas necessárias e verificar datasets (3 Milhões de Registros)
+mkdir -p databases logs data
+if [ ! -f "data/dataset.csv" ] || [ "$(wc -l < "data/dataset.csv" 2>/dev/null || echo 0)" -lt 1000000 ]; then
+    echo "📊 Gerando dataset hospitalar em larga escala (3 milhões de registros)..."
+    "$PYTHON" scripts/gerar_dataset_3m.py
+fi
 
 echo "============================================================"
 echo "  SISTEMA DISTRIBUÍDO PARA AUXÍLIO DE DADOS HOSPITALARES"

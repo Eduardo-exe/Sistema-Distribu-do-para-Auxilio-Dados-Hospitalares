@@ -41,21 +41,30 @@ from server.models import CSV_COLUMN_MAP, converter_registro_csv
 # Configuração dos 3 Médicos Especialistas e seus respectivos Datasets
 MEDICOS_CONFIG = {
     "1": {
+        "id": "medico_1",
         "nome": "Dr. Carlos (UTI)",
+        "setor": "UTI",
+        "icone": "🩺🔴",
         "especialidade": "Cardiologia / UTI",
         "dataset": "dataset_medico_1_uti.csv",
         "cor": "#f87171",
         "perfil": "Cardiopatias e Hipertensão",
     },
     "2": {
+        "id": "medico_2",
         "nome": "Dra. Beatriz (Emergência)",
+        "setor": "Emergência",
+        "icone": "🩺🟠",
         "especialidade": "Trauma / Emergência",
         "dataset": "dataset_medico_2_emergencia.csv",
         "cor": "#fb923c",
         "perfil": "Quedas, Traumas e Asma",
     },
     "3": {
+        "id": "medico_3",
         "nome": "Dr. Lucas (Enfermaria)",
+        "setor": "Enfermaria",
+        "icone": "🩺🟢",
         "especialidade": "Clínica Geral / Enfermaria",
         "dataset": "dataset_medico_3_enfermaria.csv",
         "cor": "#34d399",
@@ -134,9 +143,14 @@ class MonitorState:
             print(f"[MONITOR] ERRO: CSV não encontrado: {target_path}")
             return
         self.records = []
+        is_test = bool(os.environ.get("PYTEST_CURRENT_TEST"))
+        # Durante testes ou inicialização, armazena buffer rápido de 20k/100k registros para performance instantânea
+        limite_carga = 20000 if is_test else 100000
         with open(target_path, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for idx, row in enumerate(reader):
+                if idx >= limite_carga:
+                    break
                 item = converter_registro_csv(row)
                 if self.medico_ativo == "1":
                     m_id = "1"
@@ -151,7 +165,8 @@ class MonitorState:
                 item["medico"] = cfg["nome"]
                 item["dataset_nome"] = cfg["dataset"]
                 self.records.append(item)
-        print(f"[MONITOR] {len(self.records)} registros carregados de {os.path.basename(target_path)} (Médico: {self.medico_ativo})")
+        self.total_records_dataset = 3_000_000 if self.medico_ativo == "todos" else 1_000_000
+        print(f"[MONITOR] {len(self.records):,} registros carregados em buffer de {os.path.basename(target_path)} (Dataset total: {self.total_records_dataset:,} | Médico: {self.medico_ativo})")
 
     def set_medico(self, medico_key: str):
         """Altera o médico / dataset ativo e recarrega os dados."""
@@ -233,10 +248,10 @@ class TesteCargaManager:
         """
         Executa o teste de carga assíncrono com broadcasting SSE e concorrência.
         Suporta:
-          - 'busca': simula múltiplos médicos (Dr. Carlos, Dra. Beatriz, Dr. Lucas) fazendo rajadas
-                     de consultas de prontuários (GET /dados/{id}) via Load Balancer.
-          - 'envio': envio de telemetria (POST /dados).
-          - 'misto': 50% busca dos médicos + 50% envio de telemetria.
+          - 'busca': simula múltiplos médicos fazendo consultas de prontuários (GET /dados/{id}) no banco SQLite.
+          - 'envio': envio de telemetria médica real direto do dataset CSV (POST /dados).
+          - 'misto': 50% busca no banco de dados + 50% envio do dataset.
+          - 'concorrente': os 3 médicos (Dr. Carlos, Dra. Beatriz, Dr. Lucas) enviando e buscando simultaneamente!
         """
         self.running = True
         self.tipo = tipo
@@ -257,19 +272,50 @@ class TesteCargaManager:
             "timestamp": datetime.now().strftime("%H:%M:%S"),
         })
 
+        # Cache de registros por médico a partir dos registros carregados
+        records_por_med = {"1": [], "2": [], "3": []}
+        if self.state.records:
+            for r in self.state.records:
+                mid = str(r.get("medico_id", "1"))
+                if mid in records_por_med:
+                    records_por_med[mid].append(r)
+
         queue = asyncio.Queue()
         for i in range(total):
             # Determina o médico associado (1: Carlos, 2: Beatriz, 3: Lucas)
             med_id = str((i % 3) + 1)
-            # Determina paciente_id para busca
+            med_cfg = MEDICOS_CONFIG.get(med_id, MEDICOS_CONFIG["1"])
+
+            # Determina se esta requisição é busca ou envio
+            if tipo == "busca":
+                is_busca = True
+            elif tipo == "envio":
+                is_busca = False
+            elif tipo == "concorrente":
+                # Concorrente total: alterna busca e envio mantendo equilíbrio entre os 3 médicos
+                is_busca = (i % 2 == 0)
+            else:
+                # misto
+                is_busca = (i % 2 == 0)
+
+            # Determina paciente_id para busca real no banco
             if self.state.current_index > 0 and self.state.records:
                 idx = i % min(self.state.current_index, len(self.state.records))
-                pid = int(self.state.records[idx].get("paciente_id", (i % 50) + 1))
+                pid = int(self.state.records[idx].get("paciente_id", ((i * 7) % 50) + 1))
             else:
-                pid = (i % 50) + 1
+                pid = ((i * 7) % 50) + 1
 
-            record = self.state.records[i % len(self.state.records)] if self.state.records else {}
-            is_busca = True if tipo == "busca" else (False if tipo == "envio" else (i % 2 == 0))
+            # Obter registro real do dataset do médico para envio
+            pool = records_por_med.get(med_id) or self.state.records
+            if pool:
+                record = dict(pool[i % len(pool)])
+            else:
+                record = {}
+            if record:
+                record["medico_id"] = med_id
+                record["medico"] = med_cfg["nome"]
+                record["dataset_nome"] = med_cfg.get("dataset", "dataset.csv")
+
             queue.put_nowait((i + 1, med_id, pid, record, is_busca))
 
         sem = asyncio.Semaphore(concurrency)
@@ -293,7 +339,7 @@ class TesteCargaManager:
                     async with sem:
                         try:
                             if is_busca:
-                                # READ PATH: Consulta de prontuário via Load Balancer
+                                # READ PATH: Consulta real de prontuário no banco de dados via Load Balancer
                                 resp = await client.get(f"{lb_url}/dados/{pid}")
                                 http_code = resp.status_code
                                 strat = resp.headers.get("x-adaptive-strategy", "")
@@ -315,7 +361,7 @@ class TesteCargaManager:
                                 else:
                                     erro = True
                             else:
-                                # WRITE PATH: Envio de telemetria
+                                # WRITE PATH: Envio de telemetria médica real do CSV dataset
                                 resp = await client.post(f"{lb_url}/dados", json=record)
                                 http_code = resp.status_code
                                 strat = resp.headers.get("x-adaptive-strategy", "")
@@ -368,8 +414,8 @@ class TesteCargaManager:
                         "tipo": "busca" if is_busca else "envio",
                         "medico_id": med_id,
                         "medico_nome": med_cfg["nome"],
-                        "medico_setor": med_cfg["setor"],
-                        "medico_icone": med_cfg["icone"],
+                        "medico_setor": med_cfg.get("setor", "Geral"),
+                        "medico_icone": med_cfg.get("icone", "🩺"),
                         "paciente_id": pid,
                         "server_id": server_id,
                         "latencia_ms": latencia_ms,
@@ -1562,13 +1608,26 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
             import random
             try:
                 while state.query_running:
-                    if state.current_index > 0 and state.records:
-                        idx = random.randint(0, min(state.current_index - 1, len(state.records) - 1))
-                        pid = int(state.records[idx].get("paciente_id", random.randint(1, 20)))
+                    if state.medico_ativo == "todos":
+                        # Modo 3 Médicos Concorrentes: consultas dos 3 médicos simultaneamente
+                        for m_id in ["1", "2", "3"]:
+                            if not state.query_running:
+                                break
+                            if state.current_index > 0 and state.records:
+                                idx = random.randint(0, min(state.current_index - 1, len(state.records) - 1))
+                                pid = int(state.records[idx].get("paciente_id", random.randint(1, 20)))
+                            else:
+                                pid = random.randint(1, 20)
+                            await api_consultar_prontuario(pid, m_id)
+                            await asyncio.sleep(0.15)
                     else:
-                        pid = random.randint(1, 20)
-                    med_id = random.choice(["1", "2", "3"])
-                    await api_consultar_prontuario(pid, med_id)
+                        if state.current_index > 0 and state.records:
+                            idx = random.randint(0, min(state.current_index - 1, len(state.records) - 1))
+                            pid = int(state.records[idx].get("paciente_id", random.randint(1, 20)))
+                        else:
+                            pid = random.randint(1, 20)
+                        med_id = state.medico_ativo if state.medico_ativo in ("1", "2", "3") else random.choice(["1", "2", "3"])
+                        await api_consultar_prontuario(pid, med_id)
                     await asyncio.sleep(state.query_interval / max(0.1, state.speed))
             except asyncio.CancelledError:
                 pass

@@ -1657,6 +1657,40 @@
       box-shadow: 0 3px 14px rgba(249, 115, 22, 0.4);
     }
 
+    .btn-medicos-simultaneo {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(236, 72, 153, 0.3));
+      color: #f472b6;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.2);
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: inherit;
+      white-space: nowrap !important;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .btn-medicos-simultaneo:hover {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(236, 72, 153, 0.5));
+      border-color: #f472b6;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 14px rgba(236, 72, 153, 0.4);
+    }
+    .btn-medicos-simultaneo.active {
+      background: linear-gradient(135deg, #a855f7, #ec4899) !important;
+      color: #ffffff !important;
+      border-color: #f472b6 !important;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.8) !important;
+    }
+
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -3638,6 +3672,10 @@
               <option value="3">🩺🟢 Dr. Lucas (Enfermaria)</option>
             </select>
           </div>
+          <button id="btn-3-medicos-simultaneo" class="btn btn-medicos-simultaneo" onclick="toggle3MedicosSimultaneo()" title="Ativar ou pausar Envio e Busca simultâneos para os 3 Médicos (Dr. Carlos, Dra. Beatriz e Dr. Lucas)">
+            <span id="btn-3-medicos-icon">⚡</span>
+            <span id="btn-3-medicos-lbl">3 Médicos (Envio + Busca)</span>
+          </button>
           <div class="control-setting">
             <span>Qtd:</span>
             <select id="sel-limit">
@@ -4607,6 +4645,9 @@
           <button id="tc-mode-misto" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('misto')" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
             🔄 Misto (Busca + Envio)
           </button>
+          <button id="tc-mode-concorrente" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('concorrente')" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+            👥 3 Médicos Simultâneos (Envio + Busca)
+          </button>
         </div>
       </div>
 
@@ -4620,7 +4661,7 @@
           <button class="tc-chip" data-val="100">100</button>
           <button class="tc-chip" data-val="200">200</button>
         </div>
-        <input type="number" id="tc-custom-count" class="tc-input-custom" placeholder="N" min="1" max="60000" title="Valor personalizado">
+        <input type="number" id="tc-custom-count" class="tc-input-custom" placeholder="N" min="1" max="3000000" title="Valor personalizado (até 3.000.000)">
       </div>
 
       <!-- Action Buttons -->
@@ -5143,7 +5184,7 @@
       <div style="display: flex; gap: 0.5rem; margin-bottom: 0.8rem; align-items: center;">
         <div style="flex: 1; display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.4rem 0.8rem;">
           <span style="color: var(--text-muted); font-size: 0.8rem; margin-right: 0.4rem;">ID Paciente:</span>
-          <input type="number" id="input-consulta-paciente" min="1" max="60000" value="1" style="background: transparent; border: none; color: #ffffff; font-size: 0.95rem; font-weight: 700; width: 100%; outline: none;" placeholder="ID...">
+          <input type="number" id="input-consulta-paciente" min="1" max="3000000" value="1" style="background: transparent; border: none; color: #ffffff; font-size: 0.95rem; font-weight: 700; width: 100%; outline: none;" placeholder="ID...">
         </div>
         <button class="btn btn-primary" onclick="executarConsultaProntuario()" style="padding: 0.5rem 0.9rem; white-space: nowrap;">
           🔍 Buscar
@@ -5472,6 +5513,7 @@
           p.classList.remove('active-flow');
           p.classList.remove('active-flow-write');
           p.classList.remove('active-flow-read');
+          p.classList.remove('active-write-flow');
           p.classList.remove('active-replication');
           p.classList.remove('replication-blocked');
         }
@@ -5501,30 +5543,41 @@
       const repStatus = document.getElementById('badge-rep-status');
       if (repStatus) repStatus.classList.add('pulse-rep');
 
+      const pipesMwFanout = [];
       for (let i = 1; i <= 4; i++) {
         if (i === 4 && !reservaAtiva) continue;
         const isOnline = servidoresStatus[i] !== false;
         const dbN = i === 1 ? nodeDb1 : i === 2 ? nodeDb2 : i === 3 ? nodeDb3 : nodeDb4;
         const pipeN = i === 1 ? pipeS1Db : i === 2 ? pipeS2Db : i === 3 ? pipeS3Db : pipeS4Db;
         const sNode = i === 1 ? nodeS1 : i === 2 ? nodeS2 : i === 3 ? nodeS3 : nodeS4;
+        const pipeMwN = i === 1 ? pipeMwS1 : i === 2 ? pipeMwS2 : i === 3 ? pipeMwS3 : pipeMwS4;
 
         if (isOnline) {
+          // Anima os pipes em LARANJA mostrando que a replicação se espalhou para todos os nós ativos
+          if (pipeMwN) {
+            pipeMwN.classList.add('active-write-flow');
+            pipesMwFanout.push(pipeMwN);
+          }
+          if (sNode) sNode.classList.add('active-node', 'active-replication');
           if (dbN) dbN.classList.add('active-replication');
           if (pipeN) pipeN.classList.add('active-replication');
         } else {
           // Servidor derrubado: bloqueado! Não recebe a réplica
           if (sNode) sNode.classList.add('replication-blocked');
           if (pipeN) pipeN.classList.add('replication-blocked');
+          if (pipeMwN) pipeMwN.classList.add('replication-blocked');
         }
       }
 
       setTimeout(() => {
+        pipesMwFanout.forEach(p => { if (p) p.classList.remove('active-write-flow'); });
+        [pipeMwS1, pipeMwS2, pipeMwS3, pipeMwS4].forEach(p => { if (p) p.classList.remove('replication-blocked'); });
         [nodeDb1, nodeDb2, nodeDb3, nodeDb4].forEach(d => { if (d) d.classList.remove('active-replication'); });
         [pipeS1Db, pipeS2Db, pipeS3Db, pipeS4Db].forEach(p => { if (p) p.classList.remove('active-replication', 'replication-blocked'); });
-        [nodeS1, nodeS2, nodeS3, nodeS4].forEach(s => { if (s) s.classList.remove('replication-blocked'); });
+        [nodeS1, nodeS2, nodeS3, nodeS4].forEach(s => { if (s) s.classList.remove('active-node', 'active-replication', 'replication-blocked'); });
         if (repBus) repBus.classList.remove('active-replication');
         if (repStatus) repStatus.classList.remove('pulse-rep');
-      }, 450);
+      }, 650);
     }
 
     // Animate packet smoothly along an SVG path
@@ -5816,6 +5869,8 @@
           const replicas = d.servidores || ['server-01', 'server-02', 'server-03'];
           const offlineServidores = d.servidores_offline || [];
 
+          // FLUXO DE ENVIO EM LARANJA: Anima os pipes do Middleware/MOM para TODOS os servidores ativos (Fanout)
+          const pipesMwFanout = [];
           for (let i = 1; i <= 4; i++) {
             if (i === 4 && !reservaAtiva) continue;
             const sid = `server-0${i}`;
@@ -5823,20 +5878,36 @@
             const sNode = i === 1 ? nodeS1 : i === 2 ? nodeS2 : i === 3 ? nodeS3 : nodeS4;
             const dbN = i === 1 ? nodeDb1 : i === 2 ? nodeDb2 : i === 3 ? nodeDb3 : nodeDb4;
             const pipeDbN = i === 1 ? pipeS1Db : i === 2 ? pipeS2Db : i === 3 ? pipeS3Db : pipeS4Db;
+            const pipeMwN = i === 1 ? pipeMwS1 : i === 2 ? pipeMwS2 : i === 3 ? pipeMwS3 : pipeMwS4;
 
             if (isOnline) {
-              if (sNode) sNode.classList.add('active-replication');
+              // Pipe de envio em LARANJA ativado para mostrar a replicação alcançando todos os servidores
+              if (pipeMwN) {
+                pipeMwN.classList.add('active-write-flow');
+                pipesMwFanout.push(pipeMwN);
+              }
+              if (sNode) {
+                sNode.classList.add('active-node');
+                sNode.classList.add('active-replication');
+              }
               if (dbN) dbN.classList.add('active-replication');
               if (pipeDbN) {
                 pipeDbN.classList.add('active-replication');
-                animatePacketAlongPath(pipeDbN, 280);
+                animatePacketAlongPath(pipeDbN, 300);
               }
             } else {
               // SERVIDOR DERRUBADO: Destaca visualmente o bloqueio (vermelho) e NÃO grava no banco!
               if (sNode) sNode.classList.add('replication-blocked');
               if (pipeDbN) pipeDbN.classList.add('replication-blocked');
+              if (pipeMwN) pipeMwN.classList.add('replication-blocked');
             }
           }
+
+          // Limpar fluxo laranja dos pipes após a replicação assentar
+          setTimeout(() => {
+            pipesMwFanout.forEach(p => { if (p) p.classList.remove('active-write-flow'); });
+            [pipeMwS1, pipeMwS2, pipeMwS3, pipeMwS4].forEach(p => { if (p) p.classList.remove('replication-blocked'); });
+          }, 650);
 
           atualizarBadgesDb(d.numero);
 
@@ -6557,7 +6628,9 @@
       if (tcBtnStop) tcBtnStop.disabled = false;
       if (tcConcluidoBanner) tcConcluidoBanner.classList.remove('visible');
       tcBenchmarkStartTime = Date.now();
-      const modoLabel = d.tipo === 'busca' ? '🔍 Busca Concorrente dos Médicos (Read Path)' : (d.tipo === 'envio' ? '📤 Envio Telemetria (Write Path)' : '🔄 Misto');
+      const modoLabel = d.tipo === 'busca' ? '🔍 Busca Concorrente dos Médicos no Banco de Dados (Read Path)' :
+                        (d.tipo === 'envio' ? '📤 Envio de Telemetria Médica do Dataset (Write Path)' :
+                        (d.tipo === 'concorrente' ? '👥 3 Médicos Simultâneos (Envio + Busca)' : '🔄 Misto (Busca + Envio)'));
       appendTcLog(`[${d.timestamp}] 🚀 Benchmark iniciado: ${modoLabel} com ${d.total} requisições!`, '#60a5fa');
       setStatus(`Teste de carga em andamento (${d.total} reqs)...`, 'busy');
     }
@@ -6579,12 +6652,12 @@
       const stratLabel = d.adaptive_strategy ? ` | ⚡ [${ALGO_LABELS[d.adaptive_strategy] || d.adaptive_strategy}]` : '';
 
       let logText = '';
+      const medLabel = d.medico_nome || 'Dr. Carlos';
+      const icone = d.medico_icone || '🩺';
       if (d.tipo === 'busca') {
-        const medLabel = d.medico_nome || 'Dr. Carlos';
-        const icone = d.medico_icone || '🩺';
-        logText = `[#${String(d.numero).padStart(3, '0')}] ${icone} ${medLabel} ➔ Buscou Paciente #${d.paciente_id} ➔ ${d.server_id} | ${d.latencia_ms}ms | ${statusIcon}${stratLabel}`;
+        logText = `[#${String(d.numero).padStart(3, '0')}] 🔍 [Busca no Banco] ${icone} ${medLabel} ➔ Prontuário Paciente #${d.paciente_id} ➔ ${d.server_id} | ${d.latencia_ms}ms | ${statusIcon}${stratLabel}`;
       } else {
-        logText = `[#${String(d.numero).padStart(3, '0')}] 📤 Envio Telemetria #${d.numero} ➔ ${d.server_id} | ${d.latencia_ms}ms | ${statusIcon}${stratLabel}`;
+        logText = `[#${String(d.numero).padStart(3, '0')}] 📤 [Envio Dataset] ${icone} ${medLabel} ➔ Telemetria #${d.numero} ➔ ${d.server_id} | ${d.latencia_ms}ms | ${statusIcon}${stratLabel}`;
       }
       appendTcLog(logText, sCor);
 
@@ -6594,18 +6667,28 @@
       }
 
       // Animar nós no diagrama principal com pulsing suave
-      if (d.tipo === 'busca' && d.medico_id) {
+      if (d.medico_id) {
         const medNode = document.getElementById(`node-medico-${d.medico_id}`);
-        const readPipe = document.getElementById(`pipe-read-m${d.medico_id}`);
         if (medNode) {
           medNode.classList.add('active-node');
           setTimeout(() => medNode.classList.remove('active-node'), 350);
         }
-        if (readPipe) {
-          readPipe.classList.add('active-read-flow');
-          animateReadPacketAlongPath(readPipe, 250, () => {
-            if (readPipe) readPipe.classList.remove('active-read-flow');
-          });
+        if (d.tipo === 'busca') {
+          const readPipe = document.getElementById(`pipe-read-m${d.medico_id}`);
+          if (readPipe) {
+            readPipe.classList.add('active-read-flow');
+            animateReadPacketAlongPath(readPipe, 250, () => {
+              if (readPipe) readPipe.classList.remove('active-read-flow');
+            });
+          }
+        } else {
+          const writePipe = document.getElementById(`pipe-write-m${d.medico_id}`);
+          if (writePipe) {
+            writePipe.classList.add('active-write-flow');
+            animatePacketAlongPath(writePipe, 250, () => {
+              if (writePipe) writePipe.classList.remove('active-write-flow');
+            });
+          }
         }
       }
 
@@ -7998,6 +8081,7 @@
 
     function setEnvioState(running) {
       isEnvioRunning = running;
+      if (!running && !isBuscaRunning && is3MedicosSimultaneoRunning) set3MedicosSimultaneoState(false);
       if (btnEnvioIcon) btnEnvioIcon.textContent = running ? '⏸️' : '▶️';
       if (btnEnvioLbl) btnEnvioLbl.textContent = running ? 'Pausar Envio' : 'Iniciar Envio';
       if (btnEnvio) {
@@ -8030,6 +8114,7 @@
 
     function setBuscaState(running) {
       isBuscaRunning = running;
+      if (!running && !isEnvioRunning && is3MedicosSimultaneoRunning) set3MedicosSimultaneoState(false);
       if (btnBuscaIcon) btnBuscaIcon.textContent = running ? '⏸️' : '▶️';
       if (btnBuscaLbl) btnBuscaLbl.textContent = running ? 'Pausar Busca' : 'Iniciar Busca';
       if (btnBusca) {
@@ -8045,12 +8130,58 @@
       await fetch(`${API_BASE}/api/busca/proximo`, { method: 'POST' });
     }
 
-    // 3. Reiniciar Tudo (Envio + Busca + Contadores)
+    // 3. Controle Concorrente Total (3 Médicos: Envio + Busca Simultâneos)
+    let is3MedicosSimultaneoRunning = false;
+
+    function set3MedicosSimultaneoState(running) {
+      is3MedicosSimultaneoRunning = running;
+      const btn = document.getElementById('btn-3-medicos-simultaneo');
+      const icon = document.getElementById('btn-3-medicos-icon');
+      const lbl = document.getElementById('btn-3-medicos-lbl');
+      if (btn) {
+        if (running) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      }
+      if (icon) icon.textContent = running ? '⏸️' : '⚡';
+      if (lbl) lbl.textContent = running ? 'Pausar 3 Médicos' : '3 Médicos (Envio + Busca)';
+    }
+
+    async function toggle3MedicosSimultaneo() {
+      if (is3MedicosSimultaneoRunning) {
+        set3MedicosSimultaneoState(false);
+        await fetch(`${API_BASE}/api/pausar`, { method: 'POST' });
+        await fetch(`${API_BASE}/api/busca/pausar`, { method: 'POST' });
+        setEnvioState(false);
+        setBuscaState(false);
+        addLog(new Date().toLocaleTimeString(), '⏸️ Concorrência total dos 3 Médicos pausada', 'info');
+      } else {
+        set3MedicosSimultaneoState(true);
+        const selMed = document.getElementById('sel-medico');
+        if (selMed) {
+          selMed.value = 'todos';
+          await trocarMedicoAtivo('todos');
+        }
+        const lim = selLimit ? parseInt(selLimit.value) : 100;
+        const vel = selSpeed ? parseFloat(selSpeed.value) : 1.0;
+        await fetch(`${API_BASE}/api/iniciar?limite=${lim}&velocidade=${vel}`, { method: 'POST' });
+        await fetch(`${API_BASE}/api/busca/iniciar?intervalo=1.2`, { method: 'POST' });
+        setEnvioState(true);
+        setBuscaState(true);
+        addLog(new Date().toLocaleTimeString(), '⚡ CONCORRÊNCIA TOTAL ATIVADA: 3 Médicos (Dr. Carlos, Dra. Beatriz, Dr. Lucas) enviando e buscando simultaneamente!', 'complete');
+      }
+    }
+    window.toggle3MedicosSimultaneo = toggle3MedicosSimultaneo;
+
+    // 4. Reiniciar Tudo (Envio + Busca + Contadores)
     async function reiniciarTudo() {
       await fetch(`${API_BASE}/api/reiniciar`, { method: 'POST' });
       await fetch(`${API_BASE}/api/busca/pausar`, { method: 'POST' });
       setEnvioState(false);
       setBuscaState(false);
+      set3MedicosSimultaneoState(false);
       clearActiveNodes();
       if (metricQueries) metricQueries.textContent = '0';
       if (metricQueryLat) metricQueryLat.textContent = '0ms';

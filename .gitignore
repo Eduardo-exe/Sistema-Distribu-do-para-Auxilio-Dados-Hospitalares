@@ -32,6 +32,10 @@ relatorio/
 # Logs de runtime
 logs/*.log
 
+# Datasets em larga escala (3 Milhões de Registros gerados via scripts/gerar_dataset_3m.py)
+data/*.csv
+data/*.csv.tmp
+
 # Vagrant / VirtualBox
 .vagrant/
 
