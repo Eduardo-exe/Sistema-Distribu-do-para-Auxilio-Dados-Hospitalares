@@ -1045,7 +1045,7 @@ async def _auto_scale_watcher(state: MonitorState):
     """
     # URLs dos servidores reserva conhecidos (porta → número do servidor)
     PORTA_PARA_NUM = {8004: 4}
-    _previous_active: set[str] = set()
+    _previous_active: set[str] | None = None  # None = primeira iteração (baseline)
 
     while True:
         try:
@@ -1054,6 +1054,16 @@ async def _auto_scale_watcher(state: MonitorState):
                 data = res.json()
                 nodes = data.get("nodes", {})
                 current_active = set(nodes.keys())
+
+                # ── Primeira iteração: capturar estado atual como baseline ──
+                # Não emitir eventos — o estado já existia antes do monitor iniciar.
+                if _previous_active is None:
+                    _previous_active = current_active
+                    try:
+                        await asyncio.sleep(1.5)
+                    except asyncio.CancelledError:
+                        break
+                    continue
 
                 # Detectar nós recém-adicionados pelo auto-scaler (Scale-Out)
                 novos = current_active - _previous_active
