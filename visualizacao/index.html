@@ -3934,7 +3934,7 @@
             <rect x="0" y="0" width="5" height="66" rx="2.5" fill="#f87171" />
             <circle cx="26" cy="33" r="14" fill="rgba(248, 113, 113, 0.15)" />
             <text x="26" y="38" font-size="14" text-anchor="middle">📄</text>
-            <text x="48" y="24" font-size="11" font-weight="700" fill="#f3f4f6">Dataset UTI (20k)</text>
+            <text x="48" y="24" font-size="11" font-weight="700" fill="#f3f4f6">Dataset UTI (1M)</text>
             <text x="48" y="38" font-size="8" fill="#9ca3af">dataset_medico_1_uti.csv</text>
             <text x="48" y="52" font-size="7.5" fill="#f87171" font-weight="600">❤️ Cardíaco / Hipertensão</text>
           </g>
@@ -3957,8 +3957,8 @@
             <rect x="0" y="0" width="5" height="66" rx="2.5" fill="#fb923c" />
             <circle cx="26" cy="33" r="14" fill="rgba(251, 146, 60, 0.15)" />
             <text x="26" y="38" font-size="14" text-anchor="middle">📄</text>
-            <text x="48" y="24" font-size="11" font-weight="700" fill="#f3f4f6">Dataset Emerg. (20k)</text>
-            <text x="48" y="38" font-size="8" fill="#9ca3af">dataset_medico_2_emerg.csv</text>
+            <text x="48" y="24" font-size="11" font-weight="700" fill="#f3f4f6">Dataset Emerg. (1M)</text>
+            <text x="48" y="38" font-size="8" fill="#9ca3af">dataset_medico_2_emergencia.csv</text>
             <text x="48" y="52" font-size="7.5" fill="#fb923c" font-weight="600">🚨 Quedas / Asma / Trauma</text>
           </g>
 
@@ -3980,8 +3980,8 @@
             <rect x="0" y="0" width="5" height="66" rx="2.5" fill="#34d399" />
             <circle cx="26" cy="33" r="14" fill="rgba(52, 211, 153, 0.15)" />
             <text x="26" y="38" font-size="14" text-anchor="middle">📄</text>
-            <text x="48" y="24" font-size="11" font-weight="700" fill="#f3f4f6">Dataset Enferm. (20k)</text>
-            <text x="48" y="38" font-size="8" fill="#9ca3af">dataset_medico_3_enferm.csv</text>
+            <text x="48" y="24" font-size="11" font-weight="700" fill="#f3f4f6">Dataset Enferm. (1M)</text>
+            <text x="48" y="38" font-size="8" fill="#9ca3af">dataset_medico_3_enfermaria.csv</text>
             <text x="48" y="52" font-size="7.5" fill="#34d399" font-weight="600">🩺 Diabetes / Rotina</text>
           </g>
 
@@ -5751,7 +5751,7 @@
       switch (eventName) {
         case 'connected':
           setStatus('Conectado — Pronto', 'ready');
-          addLog(new Date().toLocaleTimeString(), `Conectado ao monitor (${d.total_records} registros disponíveis)`, 'info');
+          addLog(new Date().toLocaleTimeString(), `Conectado ao monitor (${Number(d.total_records || 3000000).toLocaleString('pt-BR')} registros disponíveis)`, 'info');
           updateMetrics(d.contadores);
           break;
 
@@ -7885,22 +7885,22 @@
         if (lblIcon) lblIcon.textContent = '🔴';
         if (lblOrigem) lblOrigem.textContent = 'Dr. Carlos (UTI)';
         if (lblSub) lblSub.textContent = 'Setor: UTI / Terapia Intensiva';
-        if (lblDatasetFile) lblDatasetFile.textContent = 'dataset_medico_1_uti.csv';
+        if (lblDatasetFile) lblDatasetFile.textContent = 'dataset_medico_1_uti.csv (1M registros)';
       } else if (medicoKey === '2') {
         if (lblIcon) lblIcon.textContent = '🟠';
         if (lblOrigem) lblOrigem.textContent = 'Dra. Beatriz (Emergência)';
         if (lblSub) lblSub.textContent = 'Setor: Pronto-Socorro / Quedas';
-        if (lblDatasetFile) lblDatasetFile.textContent = 'dataset_medico_2_emergencia.csv';
+        if (lblDatasetFile) lblDatasetFile.textContent = 'dataset_medico_2_emergencia.csv (1M registros)';
       } else if (medicoKey === '3') {
         if (lblIcon) lblIcon.textContent = '🟢';
         if (lblOrigem) lblOrigem.textContent = 'Dr. Lucas (Enfermaria)';
         if (lblSub) lblSub.textContent = 'Setor: Leitos de Enfermaria';
-        if (lblDatasetFile) lblDatasetFile.textContent = 'dataset_medico_3_enfermaria.csv';
+        if (lblDatasetFile) lblDatasetFile.textContent = 'dataset_medico_3_enfermaria.csv (1M registros)';
       } else {
         if (lblIcon) lblIcon.textContent = '👥';
         if (lblOrigem) lblOrigem.textContent = 'Equipe Médica (3 Nós)';
         if (lblSub) lblSub.textContent = 'UTI • Emergência • Enfermaria';
-        if (lblDatasetFile) lblDatasetFile.textContent = '3 Datasets (60k total)';
+        if (lblDatasetFile) lblDatasetFile.textContent = '3 Datasets (3M total)';
       }
     }
 

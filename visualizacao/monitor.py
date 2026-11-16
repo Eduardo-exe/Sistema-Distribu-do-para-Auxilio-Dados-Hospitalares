@@ -1286,9 +1286,10 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
                 yield f": {(' ' * 4096)}\n\n"
 
                 # 2. Enviar estado inicial
+                total_ds = getattr(state, 'total_records_dataset', 3_000_000 if state.medico_ativo == 'todos' else 1_000_000)
                 yield (
                     f"event: connected\n"
-                    f"data: {json.dumps({'total_records': len(state.records), 'contadores': state.contadores})}\n\n"
+                    f"data: {json.dumps({'total_records': total_ds, 'buffer_records': len(state.records), 'contadores': state.contadores})}\n\n"
                 )
 
                 while True:
@@ -1327,7 +1328,8 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
                 "running": state.running,
                 "processing": state.processing,
                 "current_index": state.current_index,
-                "total_records": len(state.records),
+                "total_records": getattr(state, "total_records_dataset", 3_000_000 if state.medico_ativo == "todos" else 1_000_000),
+                "buffer_records": len(state.records),
                 "limit": state.limit,
                 "speed": state.speed,
                 "contadores": state.contadores,
@@ -1415,7 +1417,8 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
             "running": state.running,
             "processing": state.processing,
             "current_index": state.current_index,
-            "total_records": len(state.records),
+            "total_records": getattr(state, "total_records_dataset", 3_000_000 if state.medico_ativo == "todos" else 1_000_000),
+            "buffer_records": len(state.records),
             "limit": state.limit,
             "speed": state.speed,
             "contadores": state.contadores,
@@ -1487,14 +1490,15 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
             "3": "Dr. Lucas (Enfermaria)",
         }
         nome_medico = nome_map.get(medico_key, "Equipe Médica")
+        total_ds = getattr(state, "total_records_dataset", 3_000_000 if medico_key == "todos" else 1_000_000)
         await state.broadcast("medico_selecionado", {
             "medico": medico_key,
             "nome": nome_medico,
-            "total_registros": len(state.records),
-            "mensagem": f"🩺 Médico selecionado: {nome_medico} ({len(state.records)} registros no dataset)",
+            "total_registros": total_ds,
+            "mensagem": f"🩺 Médico selecionado: {nome_medico} ({total_ds:,} registros no dataset)",
             "timestamp": datetime.now().strftime("%H:%M:%S"),
         })
-        return {"status": "ok", "medico": medico_key, "nome": nome_medico, "total": len(state.records)}
+        return {"status": "ok", "medico": medico_key, "nome": nome_medico, "total": len(state.records), "total_dataset": total_ds}
 
     @app.get("/api/consulta/paciente/{paciente_id}")
     @app.post("/api/consulta/paciente/{paciente_id}")
