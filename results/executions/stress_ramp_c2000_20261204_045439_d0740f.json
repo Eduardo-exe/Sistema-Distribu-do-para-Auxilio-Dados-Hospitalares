@@ -1,0 +1,44 @@
+{
+  "execution_id": "stress_ramp_c2000_20261204_045439_d0740f",
+  "timestamp_utc": "2026-12-04T04:54:39.912235+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "stress",
+  "scenario": "ramp_c2000",
+  "concurrency": 2000,
+  "planned_ops": 40000,
+  "executed_ops": 40000,
+  "not_executed_ops": 0,
+  "success_ops": 39999,
+  "failed_ops": 1,
+  "balance_valid": true,
+  "duration_s": 246.6933,
+  "throughput_ops_s": 162.14,
+  "error_rate_pct": 0.0025,
+  "latency_ms": {
+    "avg": 12028.8893,
+    "min": 16.1393,
+    "max": 118162.499,
+    "p50": 8275.3401,
+    "p90": 28117.1148,
+    "p95": 36177.9153,
+    "p99": 55870.4027,
+    "p99_9": 87931.982
+  },
+  "resources": {
+    "cpu_avg_pct": 26.13,
+    "cpu_max_pct": 84.2,
+    "ram_avg_mb": 9605.97,
+    "ram_max_mb": 10076.88
+  },
+  "extra": {
+    "mode": "post_stream",
+    "timeouts": 0
+  }
+}

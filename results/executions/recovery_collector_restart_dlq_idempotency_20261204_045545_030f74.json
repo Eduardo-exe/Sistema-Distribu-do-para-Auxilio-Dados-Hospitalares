@@ -1,0 +1,48 @@
+{
+  "execution_id": "recovery_collector_restart_dlq_idempotency_20261204_045545_030f74",
+  "timestamp_utc": "2026-12-04T04:55:45.806922+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "recovery",
+  "scenario": "collector_restart_dlq_idempotency",
+  "concurrency": 1,
+  "planned_ops": 1500,
+  "executed_ops": 1500,
+  "not_executed_ops": 0,
+  "success_ops": 1500,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 2.3868,
+  "throughput_ops_s": 628.46,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 770.7184,
+    "min": 770.7184,
+    "max": 770.7184,
+    "p50": 770.7184,
+    "p90": 770.7184,
+    "p95": 770.7184,
+    "p99": 770.7184,
+    "p99_9": 770.7184
+  },
+  "resources": {
+    "cpu_avg_pct": 21.83,
+    "cpu_max_pct": 33.6,
+    "ram_avg_mb": 9146.9,
+    "ram_max_mb": 9170.13
+  },
+  "extra": {
+    "recovery_time_s": 0.771,
+    "recovered_records": 1500,
+    "lost_records": 0,
+    "dlq_routed_invalid": 20,
+    "final_stored_with_1_deduped": 1501,
+    "idempotency_verified": true
+  }
+}

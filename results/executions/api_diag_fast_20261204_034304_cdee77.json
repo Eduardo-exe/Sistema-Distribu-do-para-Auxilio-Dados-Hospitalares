@@ -1,0 +1,44 @@
+{
+  "execution_id": "api_diag_fast_20261204_034304_cdee77",
+  "timestamp_utc": "2026-12-04T03:43:04.489029+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "api",
+  "scenario": "diag_fast",
+  "concurrency": 100,
+  "planned_ops": 5000,
+  "executed_ops": 5000,
+  "not_executed_ops": 0,
+  "success_ops": 5000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 22.5599,
+  "throughput_ops_s": 221.63,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 407.1181,
+    "min": 16.0438,
+    "max": 4888.0116,
+    "p50": 145.9478,
+    "p90": 1098.0143,
+    "p95": 1539.8575,
+    "p99": 2552.8075,
+    "p99_9": 3875.6491
+  },
+  "resources": {
+    "cpu_avg_pct": 33.65,
+    "cpu_max_pct": 68.5,
+    "ram_avg_mb": 9018.41,
+    "ram_max_mb": 9050.64
+  },
+  "extra": {
+    "mode": "post_stream",
+    "timeouts": 0
+  }
+}

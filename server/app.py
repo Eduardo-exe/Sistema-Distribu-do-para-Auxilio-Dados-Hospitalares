@@ -199,10 +199,11 @@ def criar_app(
             registro = inserir_dado(_db_path, dados.model_dump(), _server_id)
             latency = (time.time() - start) * 1000
             metrics.record_request_end(latency, success=True)
-            print(f"[{_server_id} | {_vm_name}] Recebido: paciente_id={dados.paciente_id} | "
-                  f"FC={dados.frequencia_cardiaca} | SpO2={dados.spo2} | "
-                  f"PA={dados.pressao_sistolica}/{dados.pressao_diastolica} | "
-                  f"Temp={dados.temperatura}")
+            if metrics.total_requests <= 10 or metrics.total_requests % 500 == 0:
+                print(f"[{_server_id} | {_vm_name}] Recebido: paciente_id={dados.paciente_id} | "
+                      f"FC={dados.frequencia_cardiaca} | SpO2={dados.spo2} | "
+                      f"PA={dados.pressao_sistolica}/{dados.pressao_diastolica} | "
+                      f"Temp={dados.temperatura} (total: {metrics.total_requests})")
             return registro
         except Exception as e:
             latency = (time.time() - start) * 1000

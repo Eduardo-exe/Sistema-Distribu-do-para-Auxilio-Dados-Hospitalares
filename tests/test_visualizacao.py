@@ -144,14 +144,14 @@ class TestMonitor:
         assert "audit_entries" in resp_audit.json()
 
     def test_kafka_monitor_endpoint(self, monitor_client):
-        resp_kafka = monitor_client.get("/api/kafka/status")
-        assert resp_kafka.status_code == 200
-        data = resp_kafka.json()
-        assert "bootstrap_servers" in data
-        assert "topic" in data
-        assert data["topic"] == "telemetria_hospitalar"
+        resp_isc = monitor_client.get("/api/interscity/status")
+        assert resp_isc.status_code == 200
+        data = resp_isc.json()
+        assert data["architecture"] == "InterSCity Platform v0.2.1"
+        assert "RabbitMQ" in data["broker"]
+        assert "exchanges" in data
+        assert "data_stream" in data["exchanges"]
         assert "metrics" in data
-        assert "particoes" in data["metrics"]
 
     def test_evento_escala_externo(self, monitor_client):
         resp = monitor_client.post(

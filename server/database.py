@@ -23,8 +23,10 @@ def init_db(db_path: str) -> None:
     # Garantir que o diretório existe
     os.makedirs(os.path.dirname(db_path) if os.path.dirname(db_path) else ".", exist_ok=True)
 
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0)
     cursor = conn.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL;")
+    cursor.execute("PRAGMA synchronous=NORMAL;")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS dados_pacientes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +47,7 @@ def init_db(db_path: str) -> None:
             server_id TEXT NOT NULL
         )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_dados_pacientes_pid ON dados_pacientes(paciente_id);")
     conn.commit()
     conn.close()
 
@@ -64,7 +67,7 @@ def inserir_dado(db_path: str, dados: dict, server_id: str) -> dict:
     """
     timestamp = datetime.now().isoformat()
 
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0)
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO dados_pacientes (
@@ -115,7 +118,7 @@ def buscar_todos(db_path: str, limit: int = 100, offset: int = 0) -> list[dict]:
     Returns:
         Lista de dicionários com os registros encontrados.
     """
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute(
@@ -138,7 +141,7 @@ def buscar_por_paciente(db_path: str, paciente_id: int) -> list[dict]:
     Returns:
         Lista de dicionários com os registros do paciente.
     """
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute(

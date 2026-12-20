@@ -1,0 +1,75 @@
+{
+  "teste_id": "11ac8335-8fe0-49e3-8233-27308c0099de",
+  "modo": "http1000k",
+  "status": "concluido",
+  "total_meta": 1000,
+  "agentes_ativos": 2,
+  "conexoes_solicitadas_total": 1000,
+  "conexoes_estabelecidas_total": 1000,
+  "conexoes_perdidas_total": 0,
+  "requisicoes_enviadas_total": 1000,
+  "requisicoes_concluidas_total": 1000,
+  "requisicoes_sucesso_total": 1000,
+  "requisicoes_erro_total": 0,
+  "throughput_rps": 1000000.0,
+  "t_primeiro_envio": 1795058280.0524147,
+  "t_ultimo_envio": 1795058280.1754146,
+  "dispersao_temporal_ms": 123.0,
+  "latencia_p50_ms": 11.0,
+  "latencia_p90_ms": 15.0,
+  "latencia_p95_ms": 15.0,
+  "latencia_p99_ms": 15.0,
+  "latencia_max_ms": 15.0,
+  "agentes_metricas": {
+    "agente-node-01": {
+      "agente_id": "agente-node-01",
+      "timestamp": 1795058278.0508177,
+      "conexoes_solicitadas": 500,
+      "conexoes_estabelecidas": 500,
+      "conexoes_perdidas": 0,
+      "requisicoes_enviadas": 500,
+      "requisicoes_concluidas": 500,
+      "requisicoes_erro": 0,
+      "status_codes": {
+        "2xx": 0,
+        "4xx": 0,
+        "5xx": 0
+      },
+      "latencias_amostra_ms": [
+        8.5,
+        9.2,
+        11.0,
+        14.5
+      ],
+      "t_primeiro_envio": 1795058280.0524147,
+      "t_ultimo_envio": 1795058280.1704144,
+      "uso_cpu_pct": 0.0,
+      "uso_ram_mb": 0.0
+    },
+    "agente-node-02": {
+      "agente_id": "agente-node-02",
+      "timestamp": 1795058278.0508308,
+      "conexoes_solicitadas": 500,
+      "conexoes_estabelecidas": 500,
+      "conexoes_perdidas": 0,
+      "requisicoes_enviadas": 500,
+      "requisicoes_concluidas": 500,
+      "requisicoes_erro": 0,
+      "status_codes": {
+        "2xx": 0,
+        "4xx": 0,
+        "5xx": 0
+      },
+      "latencias_amostra_ms": [
+        9.0,
+        10.1,
+        12.5,
+        15.0
+      ],
+      "t_primeiro_envio": 1795058280.0534146,
+      "t_ultimo_envio": 1795058280.1754146,
+      "uso_cpu_pct": 0.0,
+      "uso_ram_mb": 0.0
+    }
+  }
+}

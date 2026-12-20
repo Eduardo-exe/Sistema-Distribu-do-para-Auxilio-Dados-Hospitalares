@@ -1,0 +1,45 @@
+{
+  "execution_id": "scalability_adaptor_instances_1_20261204_044156_512bbb",
+  "timestamp_utc": "2026-12-04T04:41:56.126076+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "scalability",
+  "scenario": "adaptor_instances_1",
+  "concurrency": 100,
+  "planned_ops": 10000,
+  "executed_ops": 10000,
+  "not_executed_ops": 0,
+  "success_ops": 10000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 31.0034,
+  "throughput_ops_s": 322.55,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 295.9141,
+    "min": 6.2862,
+    "max": 5241.3142,
+    "p50": 187.1751,
+    "p90": 645.5631,
+    "p95": 870.5698,
+    "p99": 1835.033,
+    "p99_9": 3279.0542
+  },
+  "resources": {
+    "cpu_avg_pct": 33.32,
+    "cpu_max_pct": 58.1,
+    "ram_avg_mb": 9769.56,
+    "ram_max_mb": 9802.93
+  },
+  "extra": {
+    "mode": "post_dados",
+    "timeouts": 0,
+    "instances": 1
+  }
+}

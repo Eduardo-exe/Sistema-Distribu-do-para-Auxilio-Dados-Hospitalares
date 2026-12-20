@@ -1,0 +1,49 @@
+{
+  "title": "InterSCity Hospitalar - Produção",
+  "uid": "interscity-hospital",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API Gateway - Throughput Total GET+POST (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(rate(interscity_api_gateway_requests_total[1m])) by (status)", "legendFormat": "{{status}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API Gateway - Latência P99 (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "histogram_quantile(0.99, sum(rate(interscity_api_gateway_request_latency_seconds_bucket[1m])) by (le))", "legendFormat": "P99" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Fluxo por Microsserviço: POST (Adaptor) vs GET (Collector/Discoverer/Catalog)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(interscity_resource_adaptor_requests_total[1m]))", "legendFormat": "Resource Adaptor (POST Ingestão)" },
+        { "expr": "sum(rate(interscity_data_collector_requests_total[1m]))", "legendFormat": "Data Collector (GET Histórico)" },
+        { "expr": "sum(rate(interscity_resource_discoverer_requests_total[1m]))", "legendFormat": "Resource Discoverer (GET Descoberta)" },
+        { "expr": "sum(rate(interscity_resource_cataloguer_requests_total[1m]))", "legendFormat": "Resource Cataloguer (CRUD)" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "RabbitMQ - Fila / Backlog (Teste de Caos e Drenagem)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "expr": "rabbitmq_queue_messages_ready", "legendFormat": "{{queue}}" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Conexões Ativas por Microsserviço (Concorrência / Estresse)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "targets": [{ "expr": "{__name__=~\"interscity_.*_active_connections\"}", "legendFormat": "{{job}}" }]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "execution_id": "resources_crud_discovery_v50000_20261204_043745_13c91a",
+  "timestamp_utc": "2026-12-04T04:37:45.902792+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "resources",
+  "scenario": "crud_discovery_v50000",
+  "concurrency": 100,
+  "planned_ops": 50000,
+  "executed_ops": 50000,
+  "not_executed_ops": 0,
+  "success_ops": 50000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 144.0367,
+  "throughput_ops_s": 347.13,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 291.3545,
+    "min": 8.9522,
+    "max": 4531.8745,
+    "p50": 194.7657,
+    "p90": 638.0025,
+    "p95": 866.5741,
+    "p99": 1683.5702,
+    "p99_9": 3283.5199
+  },
+  "resources": {
+    "cpu_avg_pct": 36.4,
+    "cpu_max_pct": 72.9,
+    "ram_avg_mb": 9203.67,
+    "ram_max_mb": 9345.54
+  },
+  "extra": {
+    "mode": "resources_crud",
+    "timeouts": 0
+  }
+}

@@ -3,5 +3,14 @@ uvicorn
 requests
 httpx
 pytest
-kafka-python-ng
 pydantic
+aio-pika
+pika
+pyjwt
+prometheus-client
+psutil
+pandas
+matplotlib
+fpdf2
+pymongo
+psycopg[binary]

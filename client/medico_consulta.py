@@ -160,7 +160,7 @@ def main():
     print("  TERMINAL DE CONSULTA MÉDICA — LEITURA DISTRIBUÍDA DE PRONTUÁRIOS")
     print("=" * 68)
     print(f"  Load Balancer de Leitura: {args.url}")
-    print("  Garantia de Consistência: Dados replicados via Kafka em todos os nós")
+    print("  Garantia de Consistência: Dados persistidos via RabbitMQ AMQP no Data Collector InterSCity")
     print("=" * 68)
     print()
 

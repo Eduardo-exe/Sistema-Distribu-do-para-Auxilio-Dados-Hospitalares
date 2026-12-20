@@ -1,0 +1,100 @@
+{
+  "generated_at_utc": "2026-12-04T04:56:05.635952+00:00",
+  "total_campaigns": 64,
+  "total_planned_ops": 15111074,
+  "total_executed_ops": 15111074,
+  "total_success_ops": 15111071,
+  "total_failed_ops": 3,
+  "categories": {
+    "api": {
+      "campaigns": 12,
+      "planned_ops": 600000,
+      "executed_ops": 600000,
+      "success_ops": 599998,
+      "failed_ops": 2,
+      "max_throughput_ops_s": 358.44,
+      "min_p50_ms": 83.5552,
+      "max_p99_ms": 2552.8075
+    },
+    "concurrency": {
+      "campaigns": 10,
+      "planned_ops": 49500,
+      "executed_ops": 49500,
+      "success_ops": 49500,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 632.68,
+      "min_p50_ms": 3.6579,
+      "max_p99_ms": 48814.0525
+    },
+    "database": {
+      "campaigns": 7,
+      "planned_ops": 4190000,
+      "executed_ops": 4190000,
+      "success_ops": 4190000,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 64131.59,
+      "min_p50_ms": 0.0425,
+      "max_p99_ms": 36.1405
+    },
+    "endurance": {
+      "campaigns": 1,
+      "planned_ops": 20074,
+      "executed_ops": 20074,
+      "success_ops": 20074,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 332.48,
+      "min_p50_ms": 103.3976,
+      "max_p99_ms": 711.6394
+    },
+    "rabbitmq": {
+      "campaigns": 19,
+      "planned_ops": 10010000,
+      "executed_ops": 10010000,
+      "success_ops": 10010000,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 4939.34,
+      "min_p50_ms": 0.0,
+      "max_p99_ms": 3027.5473
+    },
+    "recovery": {
+      "campaigns": 1,
+      "planned_ops": 1500,
+      "executed_ops": 1500,
+      "success_ops": 1500,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 628.46,
+      "min_p50_ms": 770.7184,
+      "max_p99_ms": 770.7184
+    },
+    "resources": {
+      "campaigns": 2,
+      "planned_ops": 60000,
+      "executed_ops": 60000,
+      "success_ops": 60000,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 347.13,
+      "min_p50_ms": 194.7657,
+      "max_p99_ms": 1884.6525
+    },
+    "scalability": {
+      "campaigns": 4,
+      "planned_ops": 40000,
+      "executed_ops": 40000,
+      "success_ops": 40000,
+      "failed_ops": 0,
+      "max_throughput_ops_s": 335.16,
+      "min_p50_ms": 186.1853,
+      "max_p99_ms": 1919.1125
+    },
+    "stress": {
+      "campaigns": 8,
+      "planned_ops": 140000,
+      "executed_ops": 140000,
+      "success_ops": 139999,
+      "failed_ops": 1,
+      "max_throughput_ops_s": 641.41,
+      "min_p50_ms": 14.3384,
+      "max_p99_ms": 55870.4027
+    }
+  }
+}

@@ -85,7 +85,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       min-height: 28px;
     }
 
@@ -150,21 +150,25 @@
       flex-wrap: wrap;
     }
 
-    /* Controls Bar in Row 2 - LINHA ÚNICA SEM OVERFLOW */
+    /* Controls Bar in Row 2 - RESPONSIVO E SEM CORTAR */
     .header-controls-row {
-      display: flex;
-      align-items: center;
+      display: block;
       background: rgba(15, 23, 42, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
-      padding: 0.3rem 0.55rem;
+      padding: 0.35rem 0.55rem;
       width: 100%;
       box-sizing: border-box;
       overflow-x: auto;
-      scrollbar-width: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
     }
     .header-controls-row::-webkit-scrollbar {
-      display: none;
+      height: 4px;
+    }
+    .header-controls-row::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
     }
 
     .controls-wrapper {
@@ -172,17 +176,17 @@
       align-items: center;
       justify-content: flex-start;
       width: 100%;
-      gap: 0.5rem;
-      flex-wrap: nowrap;
-      min-width: min-content;
+      min-width: 0;
+      gap: 0.4rem 0.55rem;
+      flex-wrap: wrap;
     }
 
     .ctrl-separator {
       width: 1px;
-      height: 22px;
+      height: 20px;
       background: rgba(255, 255, 255, 0.12);
       flex-shrink: 0;
-      margin: 0 0.15rem;
+      margin: 0 0.1rem;
     }
 
     .ctrl-group {
@@ -200,17 +204,17 @@
       border-radius: var(--radius-md);
       padding: 2px;
       gap: 2px;
-      height: 36px;
+      height: 32px;
       box-sizing: border-box;
       flex-shrink: 0;
     }
 
     .btn {
-      height: 32px;
-      padding: 0 0.75rem;
+      height: 28px;
+      padding: 0 0.65rem;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -279,8 +283,8 @@
       background: rgba(239, 68, 68, 0.1);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.3);
-      height: 36px;
-      padding: 0 0.75rem;
+      height: 32px;
+      padding: 0 0.65rem;
       border-radius: var(--radius-sm);
       font-weight: 600;
     }
@@ -310,8 +314,8 @@
       color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.35);
       box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
-      height: 36px;
-      padding: 0 0.75rem;
+      height: 32px;
+      padding: 0 0.65rem;
       font-size: 0.76rem;
       font-weight: 600;
       border-radius: var(--radius-sm);
@@ -343,7 +347,7 @@
       border: 1px solid rgba(239, 68, 68, 0.3);
       border-radius: var(--radius-md);
       padding: 2px 6px;
-      height: 36px;
+      height: 32px;
       box-sizing: border-box;
       white-space: nowrap !important;
       flex-shrink: 0;
@@ -523,13 +527,13 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       background: rgba(31, 41, 55, 0.6);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 2px 8px;
-      height: 36px;
+      padding: 2px 7px;
+      height: 32px;
       box-sizing: border-box;
       white-space: nowrap !important;
       flex-shrink: 0;
@@ -540,9 +544,9 @@
       border: 1px solid var(--border-color);
       color: var(--text-main);
       border-radius: 4px;
-      padding: 0 0.4rem;
-      height: 28px;
-      font-size: 0.76rem;
+      padding: 0 0.35rem;
+      height: 26px;
+      font-size: 0.75rem;
       outline: none;
       cursor: pointer;
       box-sizing: border-box;
@@ -553,10 +557,10 @@
       align-items: center;
       gap: 0.35rem;
       cursor: pointer;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       user-select: none;
-      height: 36px;
+      height: 32px;
       white-space: nowrap !important;
       flex-shrink: 0;
       padding: 0 0.25rem;
@@ -571,7 +575,6 @@
     main {
       flex: 1;
       min-height: 0;
-      height: calc(100vh - 56px - 24px);
       padding: 0.45rem 0.75rem;
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(360px, 460px);
@@ -1633,10 +1636,10 @@
       color: #fb923c;
       border: 1px solid rgba(249, 115, 22, 0.45);
       box-shadow: 0 2px 8px rgba(249, 115, 22, 0.2);
-      height: 36px;
-      padding: 0 0.85rem;
+      height: 32px;
+      padding: 0 0.7rem;
       border-radius: var(--radius-sm);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -1662,10 +1665,10 @@
       color: #f472b6;
       border: 1px solid rgba(244, 114, 182, 0.45);
       box-shadow: 0 2px 8px rgba(236, 72, 153, 0.2);
-      height: 36px;
-      padding: 0 0.85rem;
+      height: 32px;
+      padding: 0 0.7rem;
       border-radius: var(--radius-sm);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -3511,6 +3514,27 @@
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
     }
 
+    .tc-exec-chip {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .tc-exec-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+    }
+    .tc-exec-chip.active {
+      background: rgba(249, 115, 22, 0.18) !important;
+      border-color: #f97316 !important;
+      color: #fb923c !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+    }
+
     .node-medico-card, .node-csv-card {
       transition: transform 0.2s ease, filter 0.2s ease;
       cursor: pointer;
@@ -3577,6 +3601,10 @@
         <button id="btn-open-rep-header" class="btn-vm-info" style="border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.12); color: #34d399;" title="Inspecionar Replicação Fanout nos 4 Bancos SQLite (Marco 3)">
           <span class="pulse-dot" style="background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
           🔄 Replicação Fanout (Marco 3)
+        </button>
+        <button id="btn-open-c1000k-header" class="btn-vm-info" style="border-color: rgba(168, 85, 247, 0.5); background: rgba(168, 85, 247, 0.12); color: #c084fc;" title="Infraestrutura Distribuída de Benchmark C1000K (1M Conexões TCP & 1M HTTP Sincronizado)">
+          <span class="pulse-dot" style="background: #c084fc; box-shadow: 0 0 8px #c084fc;"></span>
+          🌐 C1000K Distribuído
         </button>
         <div id="badge-tunel-publico" style="display: none; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); padding: 4px 10px; border-radius: 20px; font-size: 0.76rem;">
           <span class="pulse-dot" style="background: #38bdf8; box-shadow: 0 0 8px #38bdf8;"></span>
@@ -3661,12 +3689,12 @@
 
         <div class="ctrl-separator"></div>
 
-        <!-- 5. AJUSTES, MÉDICO NO ENVIO E MODO FOCO -->
-        <div class="ctrl-group ctrl-settings">
+        <!-- 5. SELEÇÃO DE EQUIPE MÉDICA (3 MÉDICOS & DATASETS) -->
+        <div class="ctrl-group ctrl-settings ctrl-medicos-group">
           <div class="control-setting ctrl-medicos" title="Selecionar equipe médica ou médico específico com seu respectivo dataset">
             <span>Médico:</span>
             <select id="sel-medico" onchange="trocarMedicoAtivo(this.value)">
-              <option value="todos" selected>👥 Todos (3 Concorrentes)</option>
+              <option value="todos" selected>👥 Todos (3 Médicos)</option>
               <option value="1">🩺🔴 Dr. Carlos (UTI)</option>
               <option value="2">🩺🟠 Dra. Beatriz (Emergência)</option>
               <option value="3">🩺🟢 Dr. Lucas (Enfermaria)</option>
@@ -3674,8 +3702,14 @@
           </div>
           <button id="btn-3-medicos-simultaneo" class="btn btn-medicos-simultaneo" onclick="toggle3MedicosSimultaneo()" title="Ativar ou pausar Envio e Busca simultâneos para os 3 Médicos (Dr. Carlos, Dra. Beatriz e Dr. Lucas)">
             <span id="btn-3-medicos-icon">⚡</span>
-            <span id="btn-3-medicos-lbl">3 Médicos (Envio + Busca)</span>
+            <span id="btn-3-medicos-lbl">3 Médicos (Misto)</span>
           </button>
+        </div>
+
+        <div class="ctrl-separator"></div>
+
+        <!-- 6. AJUSTES, QUANTIDADE, VELOCIDADE E MODO FOCO -->
+        <div class="ctrl-group ctrl-settings ctrl-display-group">
           <div class="control-setting">
             <span>Qtd:</span>
             <select id="sel-limit">
@@ -4618,9 +4652,11 @@
 
   <!-- Modal: Teste de Carga -->
   <div id="modal-load-test" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>⚡ Teste de Carga — Benchmark</h2>
+    <div class="modal-card" style="max-width: 660px; padding: 1.25rem;">
+      <div class="modal-header" style="margin-bottom: 0.75rem;">
+        <h2 style="font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+          🚀 Teste de Carga do Sistema
+        </h2>
         <div style="display: flex; gap: 0.5rem; align-items: center;">
           <button id="tc-modal-min" class="modal-minimize" title="Minimizar para assistir no diagrama principal">🗕 Minimizar</button>
           <button id="tc-modal-close" class="modal-close" title="Fechar">✕</button>
@@ -4632,95 +4668,120 @@
         ✅ Teste concluído com sucesso!
       </div>
 
-      <!-- Tipo de Carga: Busca Multi-Médicos vs Envio de Telemetria -->
-      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem; padding: 0.5rem 0.75rem; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 8px;">
-        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;">Modo de Carga:</span>
+      <!-- 1. Como enviar: Várias pessoas juntas vs Uma por vez rápida -->
+      <div style="margin-bottom: 0.75rem;">
+        <div style="font-size: 0.78rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem;">
+          1. Como enviar as requisições:
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+          <button id="tc-exec-burst" class="btn tc-exec-chip active" onclick="setTcExecMode('burst')" style="padding: 0.6rem 0.8rem; font-size: 0.82rem; text-align: left; display: flex; align-items: center; gap: 8px;" title="Dispara requisições simultâneas simulando vários médicos ou usuários acessando juntos">
+            <span style="font-size: 1.25rem;">👥</span>
+            <div>
+              <div style="font-weight: 700; color: #fbbf24;">Várias Pessoas Juntas</div>
+              <div style="font-size: 0.7rem; color: #94a3b8;">Simultâneo / Vários médicos ao mesmo tempo</div>
+            </div>
+          </button>
+          <button id="tc-exec-continuo" class="btn tc-exec-chip" onclick="setTcExecMode('continuo')" style="padding: 0.6rem 0.8rem; font-size: 0.82rem; text-align: left; display: flex; align-items: center; gap: 8px;" title="Dispara uma requisição por vez em velocidade contínua e acelerada">
+            <span style="font-size: 1.25rem;">⚡</span>
+            <div>
+              <div style="font-weight: 700; color: #38bdf8;">Uma por Vez Rápido</div>
+              <div style="font-size: 0.7rem; color: #94a3b8;">Sequencial em alta velocidade contínua</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. O que enviar -->
+      <div style="margin-bottom: 0.75rem;">
+        <div style="font-size: 0.78rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem;">
+          2. Tipo de operação:
+        </div>
         <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-          <button id="tc-mode-busca" class="btn btn-secondary tc-mode-chip active" onclick="setTcMode('busca')" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
-            🔍 Busca dos Médicos (Read Path)
+          <button id="tc-mode-busca" class="btn btn-secondary tc-mode-chip active" onclick="setTcMode('busca')" style="font-size: 0.76rem; padding: 0.4rem 0.75rem;">
+            🔍 Buscar Prontuários (Read)
           </button>
-          <button id="tc-mode-envio" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('envio')" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
-            📤 Envio Telemetria (Write Path)
+          <button id="tc-mode-envio" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('envio')" style="font-size: 0.76rem; padding: 0.4rem 0.75rem;">
+            📤 Enviar Sinais Vitais (Write)
           </button>
-          <button id="tc-mode-misto" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('misto')" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+          <button id="tc-mode-misto" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('misto')" style="font-size: 0.76rem; padding: 0.4rem 0.75rem;">
             🔄 Misto (Busca + Envio)
           </button>
-          <button id="tc-mode-concorrente" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('concorrente')" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
-            👥 3 Médicos Simultâneos (Envio + Busca)
+          <button id="tc-mode-concorrente" class="btn btn-secondary tc-mode-chip" onclick="setTcMode('concorrente')" style="font-size: 0.76rem; padding: 0.4rem 0.75rem;">
+            👥 3 Médicos Simultâneos
           </button>
         </div>
       </div>
 
-      <!-- Request Count Config -->
-      <div class="tc-config" style="margin-bottom: 0.75rem;">
-        <span class="tc-config-label" style="min-width: 95px;">Requisições:</span>
-        <div class="tc-chips" id="tc-count-chips">
-          <button class="tc-chip" data-val="10">10</button>
-          <button class="tc-chip selected" data-val="30">30</button>
-          <button class="tc-chip" data-val="50">50</button>
-          <button class="tc-chip" data-val="100">100</button>
-          <button class="tc-chip" data-val="200">200</button>
+      <!-- 3. Quantidade -->
+      <div style="margin-bottom: 0.85rem;">
+        <div style="font-size: 0.78rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem;">
+          3. Quantidade de requisições:
         </div>
-        <input type="number" id="tc-custom-count" class="tc-input-custom" placeholder="N" min="1" max="3000000" title="Valor personalizado (até 3.000.000)">
+        <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
+          <div class="tc-chips" id="tc-count-chips" style="margin: 0;">
+            <button class="tc-chip" data-val="10">10</button>
+            <button class="tc-chip selected" data-val="30">30</button>
+            <button class="tc-chip" data-val="100">100</button>
+            <button class="tc-chip" data-val="500">500</button>
+            <button class="tc-chip" data-val="1000">1.000</button>
+            <button class="tc-chip" data-val="10000">10k</button>
+            <button class="tc-chip" data-val="100000">100k</button>
+            <button class="tc-chip" data-val="1000000">1M</button>
+          </div>
+          <input type="text" id="tc-custom-count" class="tc-input-custom" placeholder="Ex: 1M, 50k..." style="width: 115px;" title="Digite uma quantidade personalizada (ex: 1.000.000, 1M, 50k, 500)">
+        </div>
       </div>
 
-      <!-- Concorrência (Conexões Simultâneas) -->
-      <div class="tc-config" style="margin-bottom: 1.25rem;">
-        <span class="tc-config-label" style="min-width: 95px;">Concorrência:</span>
-        <div class="tc-chips" id="tc-concurrency-chips">
-          <button class="tc-chip selected" data-concurrency="6" title="Padrão suave (6 conexões simultâneas)">6</button>
-          <button class="tc-chip" data-concurrency="20" title="Moderado (20 conexões simultâneas)">20</button>
-          <button class="tc-chip" data-concurrency="50" title="Alto (50 conexões simultâneas)">50</button>
-          <button class="tc-chip" data-concurrency="100" title="Extremo (100 conexões simultâneas)">100</button>
-          <button class="tc-chip" data-concurrency="200" title="Rajada Burst Máxima (200 conexões simultâneas)">200 (Burst)</button>
-        </div>
-        <input type="number" id="tc-custom-concurrency" class="tc-input-custom" placeholder="Conc" min="1" max="200" title="Concorrência personalizada (1 a 200)" style="width: 70px;">
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="tc-actions">
-        <button id="tc-btn-start" class="tc-btn-start" title="Iniciar teste de carga">
-          🚀 Disparar Carga
+      <!-- Botões de Ação -->
+      <div class="tc-actions" style="margin-bottom: 0.85rem;">
+        <button id="tc-btn-start" class="tc-btn-start" style="padding: 0.65rem 1.35rem; font-size: 0.92rem; font-weight: 700;">
+          🚀 Disparar Teste
         </button>
-        <button id="tc-btn-stop" class="tc-btn-stop" disabled title="Interromper teste em andamento">
+        <button id="tc-btn-stop" class="tc-btn-stop" disabled style="padding: 0.65rem 1.15rem; font-size: 0.88rem;">
           ⏹️ Interromper
         </button>
       </div>
 
-      <!-- Progress Bar -->
-      <div class="tc-progress-wrap">
+      <!-- Barra de Progresso Limpa -->
+      <div class="tc-progress-wrap" style="margin-bottom: 0.75rem;">
         <div class="tc-progress-info">
-          <span id="tc-progress-label">Aguardando...</span>
-          <span id="tc-progress-pct">0%</span>
+          <span id="tc-progress-label">Aguardando início...</span>
+          <span id="tc-progress-pct" style="font-weight: 700; color: #38bdf8;">0%</span>
         </div>
         <div class="tc-progress-bar">
           <div id="tc-progress-fill" class="tc-progress-fill"></div>
         </div>
       </div>
 
-      <!-- KPI Grid -->
-      <div class="tc-kpi-grid">
-        <div class="tc-kpi">
-          <div id="tc-kpi-latency" class="tc-kpi-value" style="color: #fbbf24;">—</div>
-          <div class="tc-kpi-label">Latência Média</div>
+      <!-- 4 Cards de Métricas Simples e Claros -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.85rem;">
+        <div style="background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.5rem; text-align: center;">
+          <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 600;">Enviadas</div>
+          <div id="tc-kpi-sent" style="font-size: 1.2rem; font-weight: 800; color: #c084fc; margin-top: 2px;">0</div>
         </div>
-        <div class="tc-kpi">
-          <div id="tc-kpi-errors" class="tc-kpi-value" style="color: #f87171;">0</div>
-          <div class="tc-kpi-label">Erros</div>
+        <div style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 8px; padding: 0.5rem; text-align: center;">
+          <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 600;">Sucesso</div>
+          <div id="tc-kpi-sucesso" style="font-size: 1.2rem; font-weight: 800; color: #34d399; margin-top: 2px;">0</div>
         </div>
-        <div class="tc-kpi">
-          <div id="tc-kpi-sent" class="tc-kpi-value" style="color: #60a5fa;">0</div>
-          <div class="tc-kpi-label">Enviadas</div>
+        <div style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 0.5rem; text-align: center;">
+          <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 600;">Falhas</div>
+          <div id="tc-kpi-errors" style="font-size: 1.2rem; font-weight: 800; color: #f87171; margin-top: 2px;">0</div>
         </div>
-        <div class="tc-kpi">
-          <div id="tc-kpi-rps" class="tc-kpi-value" style="color: #a78bfa;">—</div>
-          <div class="tc-kpi-label">Req/s</div>
+        <div style="background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; padding: 0.5rem; text-align: center;">
+          <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 600;">Velocidade</div>
+          <div style="display: flex; justify-content: center; align-items: baseline; gap: 4px; margin-top: 2px;">
+            <span id="tc-kpi-rps" style="font-size: 1.15rem; font-weight: 800; color: #38bdf8;">—</span>
+            <span style="font-size: 0.68rem; color: #94a3b8;">req/s</span>
+          </div>
+          <div style="font-size: 0.65rem; color: #fbbf24; margin-top: 1px;">
+            Média: <span id="tc-kpi-latency">—</span>
+          </div>
         </div>
       </div>
 
       <!-- Distribution Bars -->
-      <div class="tc-dist-title">📊 Distribuição de Carga por Servidor</div>
-      <div class="tc-dist-list">
+      <div class="tc-dist-title" style="margin-bottom: 0.4rem;">📊 Distribuição pelos 4 Servidores (Balanceador de Carga)</div>
+      <div class="tc-dist-list" style="margin-bottom: 0.75rem;">
         <div class="tc-dist-item">
           <span class="tc-dist-label" style="color: #60a5fa;">Server 01</span>
           <div class="tc-dist-bar-bg"><div id="tc-bar-s1" class="tc-dist-bar-fill s1" style="width:0%"></div></div>
@@ -4743,36 +4804,125 @@
         </div>
       </div>
 
-      <!-- Volume de Consultas por Médico (Read Path Concorrente) -->
-      <div id="tc-medicos-section" class="tc-dist-title" style="margin-top: 0.8rem;">🩺 Volume por Médico (Read Path Concorrente)</div>
-      <div id="tc-medicos-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.85rem;">
-        <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 8px; padding: 0.45rem 0.65rem;">
-          <div style="font-size: 0.72rem; color: #f87171; font-weight: 700; display: flex; align-items: center; gap: 4px;">
-            <span>🩺🔴</span> Dr. Carlos (UTI)
-          </div>
-          <div id="tc-med-1-count" style="font-size: 1.15rem; font-weight: 800; color: #f87171; margin-top: 2px;">0 reqs</div>
-          <div id="tc-med-1-pct" style="font-size: 0.68rem; color: #94a3b8;">0% do total</div>
-        </div>
-        <div style="background: rgba(249, 115, 22, 0.08); border: 1px solid rgba(249, 115, 22, 0.25); border-radius: 8px; padding: 0.45rem 0.65rem;">
-          <div style="font-size: 0.72rem; color: #fb923c; font-weight: 700; display: flex; align-items: center; gap: 4px;">
-            <span>🩺🟠</span> Dra. Beatriz (Emerg.)
-          </div>
-          <div id="tc-med-2-count" style="font-size: 1.15rem; font-weight: 800; color: #fb923c; margin-top: 2px;">0 reqs</div>
-          <div id="tc-med-2-pct" style="font-size: 0.68rem; color: #94a3b8;">0% do total</div>
-        </div>
-        <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.45rem 0.65rem;">
-          <div style="font-size: 0.72rem; color: #34d399; font-weight: 700; display: flex; align-items: center; gap: 4px;">
-            <span>🩺🟢</span> Dr. Lucas (Enferm.)
-          </div>
-          <div id="tc-med-3-count" style="font-size: 1.15rem; font-weight: 800; color: #34d399; margin-top: 2px;">0 reqs</div>
-          <div id="tc-med-3-pct" style="font-size: 0.68rem; color: #94a3b8;">0% do total</div>
-        </div>
+      <!-- Live Log Terminal -->
+      <div class="tc-log-title">🖥️ Monitor em Tempo Real</div>
+      <div id="tc-log-terminal" class="tc-log-terminal" style="max-height: 120px;">
+        <div class="tc-log-line" style="color: var(--text-dim);">Pronto para iniciar teste...</div>
       </div>
 
-      <!-- Live Log Terminal -->
-      <div class="tc-log-title">🖥️ Requisições em Tempo Real</div>
-      <div id="tc-log-terminal" class="tc-log-terminal">
-        <div class="tc-log-line" style="color: var(--text-dim);">Aguardando início do teste...</div>
+      <!-- Opções Técnicas Avançadas (Ocultas por padrão para não poluir a tela) -->
+      <details style="margin-top: 0.75rem; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.5rem 0.75rem;">
+        <summary style="font-size: 0.76rem; color: #94a3b8; font-weight: 700; cursor: pointer; user-select: none;">
+          ⚙️ Parâmetros Técnicos Avançados (Workers, Conexões, Percentis P50/P95/P99)
+        </summary>
+        <div style="margin-top: 0.6rem; font-size: 0.75rem;">
+          <!-- Workers Config -->
+          <div class="tc-config" style="margin-bottom: 0.5rem;">
+            <span class="tc-config-label">Workers / Concorrência:</span>
+            <div class="tc-chips" id="tc-concurrency-chips">
+              <button class="tc-chip" data-concurrency="10">10</button>
+              <button class="tc-chip selected" data-concurrency="50">50</button>
+              <button class="tc-chip" data-concurrency="100">100</button>
+              <button class="tc-chip" data-concurrency="200">200 (Burst)</button>
+              <button class="tc-chip" data-concurrency="500">500</button>
+            </div>
+            <input type="number" id="tc-custom-concurrency" class="tc-input-custom" placeholder="Workers" min="1" max="1000" style="width: 75px;">
+          </div>
+
+          <!-- Conexões Sockets & Timeout -->
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem;">
+            <div class="tc-config" style="margin-bottom: 0;">
+              <span class="tc-config-label">Max Sockets:</span>
+              <div class="tc-chips" id="tc-connections-chips">
+                <button class="tc-chip" data-connections="50">50</button>
+                <button class="tc-chip selected" data-connections="200">200</button>
+                <button class="tc-chip" data-connections="500">500</button>
+                <button class="tc-chip" data-connections="1000">1k</button>
+              </div>
+              <input type="number" id="tc-custom-connections" class="tc-input-custom" placeholder="Conns" min="10" max="5000" style="width: 70px;">
+            </div>
+
+            <div class="tc-config" style="margin-bottom: 0;">
+              <span class="tc-config-label">Timeout:</span>
+              <div class="tc-chips" id="tc-timeout-chips">
+                <button class="tc-chip" data-timeout="2">2s</button>
+                <button class="tc-chip" data-timeout="5">5s</button>
+                <button class="tc-chip selected" data-timeout="10">10s</button>
+                <button class="tc-chip" data-timeout="30">30s</button>
+              </div>
+              <input type="number" id="tc-custom-timeout" class="tc-input-custom" placeholder="Seg" min="1" max="120" style="width: 60px;">
+            </div>
+          </div>
+
+          <!-- Percentis P50 / P95 / P99 -->
+          <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; margin-bottom: 0.5rem; text-align: center;">
+            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.3rem;">
+              <div style="font-size: 0.62rem; color: #94a3b8;">Programadas</div>
+              <div id="tc-kpi-agendadas" style="color: #38bdf8; font-weight: 700;">0</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.3rem;">
+              <div style="font-size: 0.62rem; color: #94a3b8;">Iniciadas</div>
+              <div id="tc-kpi-iniciadas" style="color: #fb923c; font-weight: 700;">0</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.3rem;">
+              <div style="font-size: 0.62rem; color: #94a3b8;">P50</div>
+              <div id="tc-kpi-p50" style="color: #38bdf8; font-weight: 700;">—</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.3rem;">
+              <div style="font-size: 0.62rem; color: #94a3b8;">P95</div>
+              <div id="tc-kpi-p95" style="color: #f59e0b; font-weight: 700;">—</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.3rem;">
+              <div style="font-size: 0.62rem; color: #94a3b8;">P99</div>
+              <div id="tc-kpi-p99" style="color: #f87171; font-weight: 700;">—</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.3rem;">
+              <div style="font-size: 0.62rem; color: #94a3b8;">ΔT Despacho</div>
+              <div id="tc-delta-despacho" style="color: #fb923c; font-weight: 700;">—</div>
+            </div>
+          </div>
+
+          <!-- Diagnóstico HTTP -->
+          <div style="display: flex; gap: 0.5rem; justify-content: space-between; flex-wrap: wrap; padding: 0.35rem 0.5rem; background: rgba(0,0,0,0.4); border-radius: 6px; font-size: 0.7rem; font-family: monospace;">
+            <div><span style="color: #34d399;">2xx:</span> <span id="tc-code-2xx">0</span></div>
+            <div><span style="color: #60a5fa;">3xx:</span> <span id="tc-code-3xx">0</span></div>
+            <div><span style="color: #fbbf24;">4xx:</span> <span id="tc-code-4xx">0</span></div>
+            <div><span style="color: #f87171;">5xx:</span> <span id="tc-code-5xx">0</span></div>
+            <div><span style="color: #ef4444;">Timeouts:</span> <span id="tc-code-timeouts">0</span></div>
+            <div><span style="color: #f43f5e;">Conexão:</span> <span id="tc-code-conn-err">0</span></div>
+          </div>
+
+          <!-- Volume Médicos -->
+          <div id="tc-medicos-section" style="display: none;">
+            <div id="tc-med-1-count">0</div>
+            <div id="tc-med-2-count">0</div>
+            <div id="tc-med-3-count">0</div>
+            <div id="tc-med-1-pct">0%</div>
+            <div id="tc-med-2-pct">0%</div>
+            <div id="tc-med-3-pct">0%</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação para Cargas > 100k -->
+  <div id="modal-confirmacao-alta-carga" class="modal-overlay" style="display:none; z-index: 10001;">
+    <div class="modal-card" style="max-width: 480px; border: 1px solid #f59e0b; background: rgba(15,23,42,0.98); box-shadow: 0 10px 40px rgba(245,158,11,0.25);">
+      <div class="modal-header">
+        <h3 style="color: #fbbf24; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
+          ⚠️ Confirmação de Teste Massivo (&gt; 100.000)
+        </h3>
+      </div>
+      <div style="padding: 0.8rem 0; font-size: 0.83rem; color: #cbd5e1; line-height: 1.5;">
+        <p>Você configurou um disparo com <strong id="lbl-confirm-count" style="color:#f87171;">100.000+</strong> requisições no modo <strong id="lbl-confirm-mode" style="color:#fb923c;">Burst Simultâneo</strong>.</p>
+        <p style="margin-top: 0.5rem; color: #94a3b8; font-size: 0.77rem;">
+          Essa operação causará alta pressão instantânea sobre o balanceador, a rede e as 4 partições Kafka. Deseja prosseguir com o disparo?
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 0.8rem;">
+        <button class="btn btn-secondary" onclick="fecharModalConfirmacao()">Cancelar</button>
+        <button class="btn btn-danger" id="btn-confirm-disparar" onclick="confirmarEDispararCarga()" style="background: linear-gradient(135deg, #d97706, #f59e0b); color: #000; font-weight: 700;">🚀 Confirmar e Disparar</button>
       </div>
     </div>
   </div>
@@ -5275,6 +5425,143 @@
     </div>
   </div>
 
+  <!-- Modal: Benchmark Distribuído C1000K & HTTP1000K Coordenado -->
+  <div id="modal-c1000k" class="modal-overlay">
+    <div class="modal-card" style="max-width: 860px; padding: 1.25rem;">
+      <div class="modal-header" style="margin-bottom: 0.85rem;">
+        <div>
+          <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #c084fc, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            🌐 Benchmark Distribuído C1000K &amp; HTTP1000K Coordenado
+          </h2>
+          <p style="font-size: 0.78rem; color: #94a3b8; margin-top: 3px;">
+            Coordenador Central (:8900) • Agentes Assíncronos Distribuídos • Barreira Temporal T0 • 1M Conexões TCP
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button id="btn-refresh-c1000k" class="btn btn-secondary" style="font-size: 0.75rem; padding: 4px 10px;" onclick="atualizarStatusC1000k()">🔄 Atualizar</button>
+          <button id="c1000k-modal-close" class="modal-close" title="Fechar">✕</button>
+        </div>
+      </div>
+
+      <!-- Status do Coordenador Badge -->
+      <div id="c1000k-status-banner" style="background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 8px; padding: 0.55rem 0.85rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="pulse-dot" id="c1000k-pulse-dot" style="background: #a855f7;"></span>
+          <span style="color: #e2e8f0; font-weight: 600;">Status do Coordenador:</span>
+          <span id="c1000k-coord-status" style="color: #c084fc; font-weight: 700;">Conectando a http://localhost:8900...</span>
+        </div>
+        <div style="font-size: 0.74rem; color: #94a3b8;">
+          Agentes Registrados: <strong id="c1000k-agentes-count" style="color: #38bdf8;">0</strong>
+        </div>
+      </div>
+
+      <!-- Seletor de Modo & Cenário Progressivo -->
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.85rem; margin-bottom: 0.95rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="font-size: 0.76rem; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 4px;">1. Modo do Benchmark:</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button id="btn-c1000k-modo-tcp" class="btn tc-exec-chip active" onclick="setC1000kModo('c1000k_tcp')" style="padding: 0.45rem 0.65rem; font-size: 0.78rem;">
+                ⚡ MODO A (C1000K TCP)
+              </button>
+              <button id="btn-c1000k-modo-http" class="btn tc-exec-chip" onclick="setC1000kModo('http1000k')" style="padding: 0.45rem 0.65rem; font-size: 0.78rem;">
+                🚀 MODO B (HTTP Sincronizado T0)
+              </button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 0.76rem; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 4px;">2. Cenário Progressivo:</label>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap;" id="c1000k-etapas-chips">
+              <button class="tc-chip selected" onclick="setC1000kMeta(1000, this)">C1K (1k)</button>
+              <button class="tc-chip" onclick="setC1000kMeta(10000, this)">C10K (10k)</button>
+              <button class="tc-chip" onclick="setC1000kMeta(50000, this)">C50K (50k)</button>
+              <button class="tc-chip" onclick="setC1000kMeta(100000, this)">C100K (100k)</button>
+              <button class="tc-chip" onclick="setC1000kMeta(250000, this)">C250K</button>
+              <button class="tc-chip" onclick="setC1000kMeta(500000, this)">C500K</button>
+              <button class="tc-chip" onclick="setC1000kMeta(1000000, this)">C1000K (1M)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações do Teste -->
+        <div style="display: flex; gap: 0.6rem; align-items: center; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.65rem;">
+          <span style="font-size: 0.75rem; color: #94a3b8; margin-right: auto;">
+            Meta Selecionada: <strong id="lbl-c1000k-meta" style="color: #fbbf24;">1.000</strong>
+          </span>
+          <button id="btn-c1000k-preparar" class="btn" style="background: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: #60a5fa;" onclick="prepararTesteC1000k()">
+            ▶️ 1. Preparar &amp; Alocar Cotas
+          </button>
+          <button id="btn-c1000k-disparar" class="btn" style="background: rgba(16, 185, 129, 0.25); border-color: #10b981; color: #34d399;" onclick="dispararT0C1000k()">
+            ⚡ 2. Disparar no T0 Coordenado
+          </button>
+          <button id="btn-c1000k-cancelar" class="btn" style="background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #f87171;" onclick="cancelarTesteC1000k()">
+            ⏹️ Cancelar
+          </button>
+        </div>
+
+        <!-- Barra de Progresso Animada & Status T0 -->
+        <div id="c1000k-progress-box" style="margin-top: 0.75rem; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08);">
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px;">
+            <span id="c1000k-progress-status" style="font-weight: 700; color: #38bdf8;">Pronto para disparo (Selecione a meta e clique em Disparar)</span>
+            <span id="c1000k-progress-count" style="color: #94a3b8; font-family: monospace;">0 / 1.000 (0%)</span>
+          </div>
+          <div style="height: 12px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; position: relative;">
+            <div id="c1000k-progress-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, #c084fc, #38bdf8, #10b981); border-radius: 6px; transition: width 0.15s ease-out; box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs em Tempo Real -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; margin-bottom: 0.95rem;">
+        <div class="kpi-card" style="padding: 0.65rem; text-align: center;">
+          <div style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase;">Conexões Ativas</div>
+          <div id="c1000k-kpi-conns" style="font-size: 1.25rem; font-weight: 800; color: #38bdf8;">0</div>
+        </div>
+        <div class="kpi-card" style="padding: 0.65rem; text-align: center;">
+          <div style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase;">Throughput</div>
+          <div id="c1000k-kpi-rps" style="font-size: 1.25rem; font-weight: 800; color: #34d399;">0 req/s</div>
+        </div>
+        <div class="kpi-card" style="padding: 0.65rem; text-align: center;">
+          <div style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase;">Dispersão Temporal</div>
+          <div id="c1000k-kpi-dispersao" style="font-size: 1.25rem; font-weight: 800; color: #fbbf24;">0 ms</div>
+        </div>
+        <div class="kpi-card" style="padding: 0.65rem; text-align: center;">
+          <div style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase;">Latência P50 / P99</div>
+          <div id="c1000k-kpi-latencia" style="font-size: 1.15rem; font-weight: 700; color: #a78bfa;">0ms / 0ms</div>
+        </div>
+      </div>
+
+      <!-- Tabela Viva de Agentes Distribuídos -->
+      <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem;">
+        <div style="font-size: 0.76rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+          <span>🤖 Agentes Distribuídos Conectados</span>
+          <span style="font-weight: 400; color: #64748b;">Auto-registro via HTTP/WS</span>
+        </div>
+        <div style="max-height: 160px; overflow-y: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.74rem; text-align: left;">
+            <thead>
+              <tr style="color: #64748b; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                <th style="padding: 4px 6px;">ID Agente</th>
+                <th style="padding: 4px 6px;">IP Origem</th>
+                <th style="padding: 4px 6px;">Linguagem</th>
+                <th style="padding: 4px 6px;">Cota Alocada</th>
+                <th style="padding: 4px 6px;">RTT / Drift</th>
+                <th style="padding: 4px 6px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="c1000k-agentes-tbody">
+              <tr>
+                <td colspan="6" style="padding: 12px; text-align: center; color: #64748b;">
+                  Nenhum agente conectado no momento. Inicie agentes com <code>python benchmark_c1000k/agentes/python_async/agente.py</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer Info -->
   <footer>
     <div>Sistema Distribuído Hospitalar • Disciplina de Sistemas Distribuídos</div>
@@ -5461,7 +5748,7 @@
         text = time;
         time = new Date().toLocaleTimeString();
       }
-      while (eventsLog.children.length >= 150) {
+      while (eventsLog.children.length >= 250) {
         eventsLog.removeChild(eventsLog.lastChild);
       }
       totalLogCount++;
@@ -5510,27 +5797,42 @@
       rr4.className = 'rr-dot' + (serverNum === 4 ? ' active-s4' : (reservaAtiva ? '' : ' standby'));
     }
 
-    // Clear all node highlights
+    // Soft clear: only remove node highlights, DON'T cancel running animations
+    function softClearNodes() {
+      document.querySelectorAll('.node-box, .node-medico-card, .node-csv-card, #node-mw, #node-lb, #node-s1, #node-s2, #node-s3, #node-s4, #node-db1, #node-db2, #node-db3, #node-db4, #node-csv-1, #node-csv-2, #node-csv-3, #node-medico-1, #node-medico-2, #node-medico-3').forEach(n => {
+        n.classList.remove('active-node', 'active-node-write', 'active-node-read', 'active-replication', 'replication-blocked');
+      });
+    }
+
+    // Full clear: nodes + pipes + animation frames (use on pause/reset only)
     function clearActiveNodes() {
-      [nodeCsv, nodeClient, nodeMw, nodeLb, nodeS1, nodeS2, nodeS3, nodeS4, nodeDb1, nodeDb2, nodeDb3, nodeDb4].forEach(n => {
-        if (n) {
-          n.classList.remove('active-node');
-          n.classList.remove('active-node-write');
-          n.classList.remove('active-node-read');
-          n.classList.remove('active-replication');
-          n.classList.remove('replication-blocked');
-        }
+      softClearNodes();
+
+      // Limpar pipes
+      document.querySelectorAll('.pipe, .pipe-write, .pipe-read, .pipe-common, .pipe-mw, .pipe-lb, .pipe-srv, .pipe-rep, [id^="pipe-"]').forEach(p => {
+        p.classList.remove('active-flow', 'active-flow-write', 'active-flow-read', 'active-write-flow', 'active-read-flow', 'active-replication', 'replication-blocked', 'dimmed-flow');
       });
-      [pipeCsvClient, pipeClientMw, pipeMwLb, pipeMwS1, pipeMwS2, pipeMwS3, pipeMwS4, pipeLbS1, pipeLbS2, pipeLbS3, pipeLbS4, pipeS1Db, pipeS2Db, pipeS3Db, pipeS4Db].forEach(p => {
-        if (p) {
-          p.classList.remove('active-flow');
-          p.classList.remove('active-flow-write');
-          p.classList.remove('active-flow-read');
-          p.classList.remove('active-write-flow');
-          p.classList.remove('active-replication');
-          p.classList.remove('replication-blocked');
-        }
-      });
+
+      // Remover pacotes clonados dinâmicos
+      const svgCanvas = document.getElementById('arch-canvas');
+      if (svgCanvas) {
+        svgCanvas.querySelectorAll('g.visible:not(#flying-packet):not(#flying-packet-read)').forEach(c => c.remove());
+      }
+
+      if (typeof readPacketAnimFrameId !== 'undefined' && readPacketAnimFrameId) {
+        cancelAnimationFrame(readPacketAnimFrameId);
+        readPacketAnimFrameId = null;
+      }
+      if (typeof readPacketFadeTimer !== 'undefined' && readPacketFadeTimer) {
+        clearTimeout(readPacketFadeTimer);
+        readPacketFadeTimer = null;
+      }
+
+      const flyingPkt = document.getElementById('flying-packet');
+      if (flyingPkt) { flyingPkt.classList.remove('visible'); flyingPkt.style.opacity = '0'; }
+      const flyingPktRead = document.getElementById('flying-packet-read');
+      if (flyingPktRead) { flyingPktRead.classList.remove('visible'); flyingPktRead.style.opacity = '0'; }
+
       const repBus = document.getElementById('pipe-rep-bus');
       if (repBus) repBus.classList.remove('active-replication');
       const repStatus = document.getElementById('badge-rep-status');
@@ -5593,39 +5895,47 @@
       }, 650);
     }
 
-    // Animate packet smoothly along an SVG path
+    // Animate packet smoothly along an SVG path (dynamic clones — multiple simultaneous)
+    let _packetIdCounter = 0;
     function animatePacketAlongPath(pathElement, durationMs = 600, callback = null) {
       if (!pathElement) {
         if (callback) callback();
         return;
       }
 
-      if (packetAnimationTimer) {
-        cancelAnimationFrame(packetAnimationTimer);
-      }
+      const svgCanvas = document.getElementById('arch-canvas');
+      if (!svgCanvas) { if (callback) callback(); return; }
+
+      // Clone the flying-packet template to allow multiple simultaneous animations
+      const clone = flyingPacket.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.classList.add('visible');
+      clone.style.opacity = '1';
+      clone.style.pointerEvents = 'none';
+      svgCanvas.appendChild(clone);
 
       const length = pathElement.getTotalLength();
-      flyingPacket.classList.add('visible');
       pathElement.classList.add('active-flow');
 
       const startTime = performance.now();
+      let frameId = null;
 
       function step(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / durationMs, 1);
         const point = pathElement.getPointAtLength(progress * length);
-
-        flyingPacket.setAttribute('transform', `translate(${point.x}, ${point.y})`);
+        clone.setAttribute('transform', `translate(${point.x}, ${point.y})`);
 
         if (progress < 1) {
-          packetAnimationTimer = requestAnimationFrame(step);
+          frameId = requestAnimationFrame(step);
         } else {
-          packetAnimationTimer = null;
+          pathElement.classList.remove('active-flow');
+          clone.remove();
           if (callback) callback();
         }
       }
 
-      packetAnimationTimer = requestAnimationFrame(step);
+      frameId = requestAnimationFrame(step);
     }
 
     // Update Metrics
@@ -5770,6 +6080,7 @@
 
         case 'busca_pausada':
           setBuscaState(false);
+          clearActiveNodes();
           addLog(d.timestamp, d.mensagem || 'Busca de prontuários médicos pausada.', 'consultas');
           break;
 
@@ -5779,7 +6090,7 @@
           break;
 
         case 'csv_read':
-          clearActiveNodes();
+          softClearNodes();
           const medId = String(d.medico_id || '1');
           const activeCsvNode = document.getElementById(`node-csv-${medId}`) || nodeCsv;
           const activeMedNode = document.getElementById(`node-medico-${medId}`) || nodeClient;
@@ -5796,7 +6107,7 @@
           break;
 
         case 'sending':
-          clearActiveNodes();
+          softClearNodes();
           const medIdSend = String(d.medico_id || '1');
           const activeMedSend = document.getElementById(`node-medico-${medIdSend}`) || nodeClient;
           if (activeMedSend) activeMedSend.classList.add('active-node');
@@ -5810,7 +6121,7 @@
           break;
 
         case 'kafka_stage':
-          clearActiveNodes();
+          softClearNodes();
           nodeMw.classList.add('active-node');
           handleKafkaEvent(d);
           executarAnimacaoFluxoMiddleware(d);
@@ -5819,14 +6130,14 @@
           break;
 
         case 'http_post':
-          clearActiveNodes();
+          softClearNodes();
           nodeMw.classList.add('active-node');
           setStatus(`Kafka Multi-Group: Fanout despachando para os nós backend...`, 'busy');
           addLog(d.timestamp, `[Kafka Multi-Group] 4 Consumer Groups consumindo em paralelo ➔ Despacho aos nós SQLite`, 'mw');
           break;
 
         case 'lb_routing':
-          clearActiveNodes();
+          softClearNodes();
           nodeMw.classList.add('active-node');
           updateRoundRobinTurn(d.server_num);
           setStatus(`MOM Fanout: Despachando diretamente para ${d.server_id}`, 'busy');
@@ -5842,7 +6153,7 @@
           break;
 
         case 'server_received':
-          clearActiveNodes();
+          softClearNodes();
           const sNumRecv = d.server_id.split('-')[1];
           if (sNumRecv === '01') nodeS1.classList.add('active-node');
           if (sNumRecv === '02') nodeS2.classList.add('active-node');
@@ -5854,7 +6165,7 @@
 
         case 'db_saving':
           const sNumDb = d.server_id.split('-')[1];
-          clearActiveNodes();
+          softClearNodes();
           let pipeDb = pipeS1Db;
           let dbNode = nodeDb1;
           if (sNumDb === '02') { pipeDb = pipeS2Db; dbNode = nodeDb2; }
@@ -5867,7 +6178,7 @@
           break;
 
         case 'replication_fanout':
-          clearActiveNodes();
+          softClearNodes();
           const primSnum = parseInt((d.servidor_primario || 'server-01').split('-')[1]);
           const primNode = primSnum === 1 ? nodeS1 : primSnum === 2 ? nodeS2 : primSnum === 3 ? nodeS3 : nodeS4;
           if (primNode) primNode.classList.add('active-node');
@@ -5964,7 +6275,7 @@
 
         case 'fila_retida':
           flyingPacket.classList.remove('visible');
-          clearActiveNodes();
+          softClearNodes();
           if (nodeMw) nodeMw.classList.add('active-node');
           const badgeMw = document.getElementById('badge-mw-queue');
           if (badgeMw) {
@@ -5977,7 +6288,7 @@
           break;
 
         case 'fila_descarregada':
-          clearActiveNodes();
+          softClearNodes();
           if (nodeMw) nodeMw.classList.add('active-node');
           const snumDesc = parseInt(d.server_id.split('-')[1]);
           const targetNode = snumDesc === 1 ? nodeS1 : snumDesc === 2 ? nodeS2 : snumDesc === 3 ? nodeS3 : nodeS4;
@@ -6027,14 +6338,15 @@
 
         case 'reset':
           setSimulationRunning(false);
-          if (packetAnimationTimer) {
-            cancelAnimationFrame(packetAnimationTimer);
-            packetAnimationTimer = null;
-          }
+          if (typeof setEnvioState === 'function') setEnvioState(false);
+          if (typeof setBuscaState === 'function') setBuscaState(false);
+          if (typeof set3MedicosSimultaneoState === 'function') set3MedicosSimultaneoState(false);
+          lastPollId = 0;
           clearActiveNodes();
           flyingPacket.classList.remove('visible');
           updateRoundRobinTurn(0);
           updateMetrics(d.contadores);
+          if (typeof atualizarBadgesDb === 'function') atualizarBadgesDb(0);
           setStatus('Simulação reiniciada', 'ready');
           addLog(new Date().toLocaleTimeString(), d.mensagem, 'info');
           break;
@@ -6051,16 +6363,25 @@
           addLog(new Date().toLocaleTimeString(), d.mensagem, 'complete');
           break;
 
-        case 'teste_carga_iniciado':
+        case 'benchmark_iniciado':
           handleTesteCargaIniciado(d);
           break;
-
-        case 'teste_carga_progresso':
-          handleTesteCargaProgresso(d);
+        case 'teste_carga_iniciado':
+          if (!d.run_id) handleTesteCargaIniciado(d);
           break;
 
-        case 'teste_carga_concluido':
+        case 'benchmark_progresso':
+          handleTesteCargaProgresso(d);
+          break;
+        case 'teste_carga_progresso':
+          if (!d.run_id) handleTesteCargaProgresso(d);
+          break;
+
+        case 'benchmark_concluido':
           handleTesteCargaConcluido(d);
+          break;
+        case 'teste_carga_concluido':
+          if (!d.run_id) handleTesteCargaConcluido(d);
           break;
 
         case 'evento_externo':
@@ -6075,9 +6396,15 @@
             atualizarBadgesDb(d.contadores ? d.contadores.sucesso : 0);
           }
           const badgeFailover = d.failover ? ' ⚠️ [FAILOVER]' : '';
-          const tipoCor = d.status_code === 200 ? `s${sNumExt}` : 'error';
-          addLog(d.timestamp, `[Tráfego Externo${badgeFailover}] ➔ ${d.server_id} (:800${sNumExt}) | ${d.latencia_ms}ms | HTTP ${d.status_code} (Replicado Fanout ✓)`, tipoCor);
-          setStatus(`Tráfego Externo: ${d.server_id} atendeu e replicou para todos os bancos (${d.latencia_ms}ms)`, 'busy');
+          const isSuccess = (d.status_code >= 200 && d.status_code < 300);
+          const tipoCor = isSuccess ? `s${sNumExt}` : 'error';
+          const fanoutStr = d.replicacao ? ' (Replicado Fanout ✓)' : (isSuccess ? '' : ` ❌ ERRO HTTP ${d.status_code}`);
+          addLog(d.timestamp, `[Tráfego Externo${badgeFailover}] ➔ ${d.server_id} (:800${sNumExt}) | ${d.latencia_ms}ms | HTTP ${d.status_code}${fanoutStr}`, tipoCor);
+          if (isSuccess) {
+            setStatus(`Tráfego Externo: ${d.server_id} atendeu e replicou para todos os bancos (${d.latencia_ms}ms)`, 'busy');
+          } else {
+            setStatus(`Tráfego Externo: ${d.server_id} retornou erro HTTP ${d.status_code} (${d.latencia_ms}ms)`, 'busy');
+          }
           break;
 
         case 'auto_scale_event':
@@ -6166,6 +6493,12 @@
 
           // Se SSE não estiver recebendo pacotes, despacha os eventos via polling
           if (body.eventos && body.eventos.length > 0) {
+            // No primeiro carregamento (lastPollId === 0), sincroniza com o último ID sem reexecutar eventos históricos passados
+            if (lastPollId === 0) {
+              lastPollId = body.last_id || (body.eventos[body.eventos.length - 1].id);
+              if (body.status && body.status.contadores) updateMetrics(body.status.contadores);
+              return;
+            }
             for (const ev of body.eventos) {
               if (ev.id > lastPollId) {
                 lastPollId = ev.id;
@@ -6497,9 +6830,31 @@
 
     const tcLogTerminal = document.getElementById('tc-log-terminal');
 
+    const tcConnectionsChips = document.querySelectorAll('#tc-connections-chips .tc-chip');
+    const tcTimeoutChips = document.querySelectorAll('#tc-timeout-chips .tc-chip');
+    const tcCustomConnections = document.getElementById('tc-custom-connections');
+    const tcCustomTimeout = document.getElementById('tc-custom-timeout');
+
     let tcSelectedCount = 30;
-    let tcSelectedConcurrency = 6;
+    let tcSelectedConcurrency = 50;
+    let tcSelectedConnections = 200;
+    let tcSelectedTimeout = 10;
+    let tcExecMode = 'burst'; // 'burst' (Modo 2: Burst Simultâneo) ou 'continuo' (Modo 1: Rajada Contínua)
+    let tcCurrentMode = 'busca';
     let tcBenchmarkStartTime = null;
+
+    function parseUserCount(val) {
+      if (!val) return null;
+      const s = String(val).toLowerCase().trim().replace(/\s+/g, '');
+      if (s.includes('1m') || s.includes('milhao') || s.includes('milhão')) return 1000000;
+      if (s.endsWith('k')) {
+        const n = parseFloat(s.replace('k', ''));
+        if (!isNaN(n)) return Math.round(n * 1000);
+      }
+      const clean = s.replace(/\./g, '').replace(/,/g, '');
+      const num = parseInt(clean);
+      return (!isNaN(num) && num > 0) ? Math.min(3000000, num) : null;
+    }
 
     // Configuração de quantidade (Chips e Input personalizado)
     tcCountChips.forEach(chip => {
@@ -6513,7 +6868,7 @@
 
     if (tcCustomCount) {
       tcCustomCount.addEventListener('input', () => {
-        const val = parseInt(tcCustomCount.value);
+        const val = parseUserCount(tcCustomCount.value);
         if (val && val > 0) {
           tcCountChips.forEach(c => c.classList.remove('selected'));
           tcSelectedCount = val;
@@ -6521,11 +6876,14 @@
       });
     }
 
-    // Configuração de concorrência (Chips e Input personalizado)
+    let tcConcurrencyCustomSelected = false;
+
+    // Configuração de concorrência/workers (Chips e Input personalizado)
     tcConcurrencyChips.forEach(chip => {
       chip.addEventListener('click', () => {
         tcConcurrencyChips.forEach(c => c.classList.remove('selected'));
         chip.classList.add('selected');
+        tcConcurrencyCustomSelected = true;
         if (tcCustomConcurrency) tcCustomConcurrency.value = '';
         tcSelectedConcurrency = parseInt(chip.dataset.concurrency);
       });
@@ -6536,10 +6894,97 @@
         const val = parseInt(tcCustomConcurrency.value);
         if (val && val > 0) {
           tcConcurrencyChips.forEach(c => c.classList.remove('selected'));
-          tcSelectedConcurrency = Math.min(200, Math.max(1, val));
+          tcConcurrencyCustomSelected = true;
+          tcSelectedConcurrency = Math.min(1000, Math.max(1, val));
         }
       });
     }
+
+    // Configuração de conexões HTTP (Sockets)
+    tcConnectionsChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        tcConnectionsChips.forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        if (tcCustomConnections) tcCustomConnections.value = '';
+        tcSelectedConnections = parseInt(chip.dataset.connections);
+      });
+    });
+
+    if (tcCustomConnections) {
+      tcCustomConnections.addEventListener('input', () => {
+        const val = parseInt(tcCustomConnections.value);
+        if (val && val > 0) {
+          tcConnectionsChips.forEach(c => c.classList.remove('selected'));
+          tcSelectedConnections = Math.min(5000, Math.max(10, val));
+        }
+      });
+    }
+
+    // Configuração de timeout
+    tcTimeoutChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        tcTimeoutChips.forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        if (tcCustomTimeout) tcCustomTimeout.value = '';
+        tcSelectedTimeout = parseInt(chip.dataset.timeout);
+      });
+    });
+
+    if (tcCustomTimeout) {
+      tcCustomTimeout.addEventListener('input', () => {
+        const val = parseInt(tcCustomTimeout.value);
+        if (val && val > 0) {
+          tcTimeoutChips.forEach(c => c.classList.remove('selected'));
+          tcSelectedTimeout = Math.min(120, Math.max(1, val));
+        }
+      });
+    }
+
+    // Modo de Execução: Várias Pessoas Juntas (Burst) vs Uma por Vez Rápido (Contínuo)
+    function setTcExecMode(mode) {
+      tcExecMode = mode;
+      const btnBurst = document.getElementById('tc-exec-burst');
+      const btnContinuo = document.getElementById('tc-exec-continuo');
+      if (btnBurst) {
+        if (mode === 'burst') btnBurst.classList.add('active');
+        else btnBurst.classList.remove('active');
+      }
+      if (btnContinuo) {
+        if (mode === 'continuo') btnContinuo.classList.add('active');
+        else btnContinuo.classList.remove('active');
+      }
+      if (!tcConcurrencyCustomSelected) {
+        tcSelectedConcurrency = (mode === 'burst') ? 50 : 1;
+      }
+    }
+    window.setTcExecMode = setTcExecMode;
+
+    // Modal de Confirmação para Cargas > 100k
+    function abrirModalConfirmacao(count) {
+      pendingHighLoadCount = count;
+      const modal = document.getElementById('modal-confirmacao-alta-carga');
+      const lblCount = document.getElementById('lbl-confirm-count');
+      const lblMode = document.getElementById('lbl-confirm-mode');
+      if (lblCount) lblCount.textContent = count.toLocaleString('pt-BR');
+      if (lblMode) lblMode.textContent = tcExecMode === 'burst' ? 'Várias Pessoas Juntas (Simultâneo)' : 'Uma por Vez Rápido (Sequencial)';
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function fecharModalConfirmacao() {
+      const modal = document.getElementById('modal-confirmacao-alta-carga');
+      if (modal) modal.style.display = 'none';
+      pendingHighLoadCount = null;
+    }
+    window.fecharModalConfirmacao = fecharModalConfirmacao;
+
+    function confirmarEDispararCarga() {
+      const count = pendingHighLoadCount;
+      fecharModalConfirmacao();
+      if (count && count > 0) {
+        executarDisparoCarga(count);
+      }
+    }
+    window.confirmarEDispararCarga = confirmarEDispararCarga;
 
     // Abrir e fechar modal
     if (btnBenchmark && modalLoadTest) {
@@ -6569,80 +7014,172 @@
 
     let tcScrollPending = false;
     function appendTcLog(text, cor = '#94a3b8') {
-      if (!tcLogTerminal) return;
-      while (tcLogTerminal.children.length >= 60) {
-        tcLogTerminal.removeChild(tcLogTerminal.firstChild);
-      }
-      const line = document.createElement('div');
-      line.className = 'tc-log-line';
-      line.style.color = cor;
-      line.textContent = text;
-      tcLogTerminal.appendChild(line);
+      // 1. Atualizar terminal do modal se existir
+      if (tcLogTerminal) {
+        while (tcLogTerminal.children.length >= 60) {
+          tcLogTerminal.removeChild(tcLogTerminal.firstChild);
+        }
+        const line = document.createElement('div');
+        line.className = 'tc-log-line';
+        line.style.color = cor;
+        line.textContent = text;
+        tcLogTerminal.appendChild(line);
 
-      if (!tcScrollPending) {
-        tcScrollPending = true;
-        requestAnimationFrame(() => {
-          tcLogTerminal.scrollTop = tcLogTerminal.scrollHeight;
-          tcScrollPending = false;
-        });
+        if (!tcScrollPending) {
+          tcScrollPending = true;
+          requestAnimationFrame(() => {
+            tcLogTerminal.scrollTop = tcLogTerminal.scrollHeight;
+            tcScrollPending = false;
+          });
+        }
+      }
+
+      // 2. ENCAMINHAR PARA O TERMINAL DE LOGS PRINCIPAL DO SISTEMA
+      if (typeof addLog === 'function') {
+        const timeMatch = text.match(/^\[(\d{2}:\d{2}:\d{2})\]\s*(.*)$/);
+        const timeStr = timeMatch ? timeMatch[1] : new Date().toLocaleTimeString();
+        const rawContent = timeMatch ? timeMatch[2] : text;
+
+        let logType = 'info';
+        if (text.includes('❌') || cor === '#f87171' || text.toLowerCase().includes('erro') || text.toLowerCase().includes('timeout')) {
+          logType = 'error';
+        } else if (text.includes('server-01') || text.includes(':8001')) {
+          logType = 's1';
+        } else if (text.includes('server-02') || text.includes(':8002')) {
+          logType = 's2';
+        } else if (text.includes('server-03') || text.includes(':8003')) {
+          logType = 's3';
+        } else if (text.includes('server-04') || text.includes(':8004')) {
+          logType = 's4';
+        } else if (text.includes('Busca') || text.includes('Prontuário') || text.includes('Consulta')) {
+          logType = 'consultas';
+        } else if (text.includes('🏁') || text.includes('🚀') || text.includes('⚡')) {
+          logType = 'complete';
+        }
+
+        const formattedHtml = `<span style="color: ${cor}; font-weight: 500;">${rawContent}</span>`;
+        addLog(timeStr, formattedHtml, logType);
       }
     }
 
     // Iniciar teste de carga
     if (tcBtnStart) {
-      tcBtnStart.addEventListener('click', async () => {
+      tcBtnStart.addEventListener('click', () => {
         let count = tcSelectedCount;
         if (tcCustomCount && tcCustomCount.value) {
-          const c = parseInt(tcCustomCount.value);
-          if (c > 0) count = c;
+          const c = parseUserCount(tcCustomCount.value);
+          if (c && c > 0) count = c;
         }
         if (!count || count < 1) count = 30;
 
-        let conc = tcSelectedConcurrency;
-        if (tcCustomConcurrency && tcCustomConcurrency.value) {
-          const c = parseInt(tcCustomConcurrency.value);
-          if (c > 0) conc = Math.min(200, Math.max(1, c));
-        }
-        if (!conc || conc < 1) conc = 6;
-
-        tcBtnStart.disabled = true;
-        if (tcBtnStop) tcBtnStop.disabled = false;
-        if (tcConcluidoBanner) tcConcluidoBanner.classList.remove('visible');
-
-        if (tcLogTerminal) {
-          tcLogTerminal.innerHTML = '<div class="tc-log-line" style="color: var(--text-dim);">🚀 Disparando teste de carga...</div>';
-        }
-        if (tcProgressFill) tcProgressFill.style.width = '0%';
-        if (tcProgressLabel) tcProgressLabel.textContent = `0 / ${count}`;
-        if (tcProgressPct) tcProgressPct.textContent = '0%';
-        if (tcKpiLatency) tcKpiLatency.textContent = '—';
-        if (tcKpiErrors) tcKpiErrors.textContent = '0';
-        if (tcKpiSent) tcKpiSent.textContent = `0 / ${count}`;
-        if (tcKpiRps) tcKpiRps.textContent = '—';
-
-        [tcBarS1, tcBarS2, tcBarS3, tcBarS4].forEach(b => { if (b) b.style.width = '0%'; });
-        [tcPctS1, tcPctS2, tcPctS3, tcPctS4].forEach(p => { if (p) p.textContent = '0%'; });
-
-        tcBenchmarkStartTime = Date.now();
-
-        try {
-          const res = await fetch(`${API_BASE}/api/teste-carga/iniciar?total=${count}&tipo=${tcCurrentMode}&concurrency=${conc}`, { method: 'POST' });
-          const json = await res.json();
-          if (json.status === 'ocupado') {
-            appendTcLog(`⚠️ ${json.detail}`, '#fbbf24');
-            tcBtnStart.disabled = false;
-            if (tcBtnStop) tcBtnStop.disabled = true;
-          }
-        } catch (err) {
-          appendTcLog(`❌ Erro ao iniciar benchmark: ${err.message}`, '#f87171');
-          tcBtnStart.disabled = false;
-          if (tcBtnStop) tcBtnStop.disabled = true;
-        }
+        // Disparo direto e instantâneo
+        executarDisparoCarga(count);
       });
     }
 
+    async function executarDisparoCarga(count) {
+      let conc = tcSelectedConcurrency;
+      if (tcCustomConcurrency && tcCustomConcurrency.value) {
+        const c = parseInt(tcCustomConcurrency.value);
+        if (c > 0) conc = Math.min(1000, Math.max(1, c));
+      } else if (!tcConcurrencyCustomSelected) {
+        conc = (tcExecMode === 'burst') ? (count >= 10000 ? 1000 : 50) : 1;
+      }
+      if (!conc || conc < 1) conc = (tcExecMode === 'burst') ? (count >= 10000 ? 1000 : 50) : 1;
+
+      let conns = tcSelectedConnections;
+      if (tcCustomConnections && tcCustomConnections.value) {
+        const c = parseInt(tcCustomConnections.value);
+        if (c > 0) conns = Math.min(5000, Math.max(10, c));
+      }
+      if (!conns || conns < 1) conns = (count >= 10000 ? 2000 : 200);
+
+      let timeout = tcSelectedTimeout;
+      if (tcCustomTimeout && tcCustomTimeout.value) {
+        const t = parseInt(tcCustomTimeout.value);
+        if (t > 0) timeout = Math.min(120, Math.max(1, t));
+      }
+      if (!timeout || timeout < 1) timeout = 30;
+
+      tcBtnStart.disabled = true;
+      if (tcBtnStop) tcBtnStop.disabled = false;
+      if (tcConcluidoBanner) tcConcluidoBanner.classList.remove('visible');
+
+      const modeTitle = tcExecMode === 'burst' ? '👥 Várias Pessoas Juntas (Simultâneo)' : '⚡ Uma por Vez Rápido (Sequencial)';
+      if (tcLogTerminal) {
+        tcLogTerminal.innerHTML = `<div class="tc-log-line" style="color: #38bdf8;">🚀 Disparando teste [${modeTitle}] com ${count.toLocaleString('pt-BR')} requisições (${conc} concorrentes)...</div>`;
+      }
+      if (tcProgressFill) tcProgressFill.style.width = '0%';
+      if (tcProgressLabel) tcProgressLabel.textContent = `0 / ${count.toLocaleString('pt-BR')} (Disparando...)`;
+      if (tcProgressPct) tcProgressPct.textContent = '0%';
+
+      // Reset dos 4 Estágios do Ciclo de Vida
+      const elAgendadas = document.getElementById('tc-kpi-agendadas');
+      const elIniciadas = document.getElementById('tc-kpi-iniciadas');
+      const elSucesso = document.getElementById('tc-kpi-sucesso');
+      if (elAgendadas) elAgendadas.textContent = count.toLocaleString('pt-BR');
+      if (elIniciadas) elIniciadas.textContent = (tcExecMode === 'burst' ? count : 0).toLocaleString('pt-BR');
+      if (tcKpiSent) tcKpiSent.textContent = `0 / ${count.toLocaleString('pt-BR')}`;
+      if (elSucesso) elSucesso.textContent = '0 (0%)';
+
+      // Reset Percentis & KPIs
+      if (tcKpiLatency) tcKpiLatency.textContent = '—';
+      const elP50 = document.getElementById('tc-kpi-p50'); if (elP50) elP50.textContent = '—';
+      const elP95 = document.getElementById('tc-kpi-p95'); if (elP95) elP95.textContent = '—';
+      const elP99 = document.getElementById('tc-kpi-p99'); if (elP99) elP99.textContent = '—';
+      const elDelta = document.getElementById('tc-delta-despacho'); if (elDelta) elDelta.textContent = '—';
+      if (tcKpiErrors) tcKpiErrors.textContent = '0';
+      if (tcKpiRps) tcKpiRps.textContent = '—';
+
+      // Reset Códigos HTTP
+      const el2xx = document.getElementById('tc-code-2xx'); if (el2xx) el2xx.textContent = '0';
+      const el3xx = document.getElementById('tc-code-3xx'); if (el3xx) el3xx.textContent = '0';
+      const el4xx = document.getElementById('tc-code-4xx'); if (el4xx) el4xx.textContent = '0';
+      const el5xx = document.getElementById('tc-code-5xx'); if (el5xx) el5xx.textContent = '0';
+      const elTimeouts = document.getElementById('tc-code-timeouts'); if (elTimeouts) elTimeouts.textContent = '0';
+      const elConnErr = document.getElementById('tc-code-conn-err'); if (elConnErr) elConnErr.textContent = '0';
+
+      [tcBarS1, tcBarS2, tcBarS3, tcBarS4].forEach(b => { if (b) b.style.width = '0%'; });
+      [tcPctS1, tcPctS2, tcPctS3, tcPctS4].forEach(p => { if (p) p.textContent = '0%'; });
+
+      tcBenchmarkStartTime = Date.now();
+      setStatus(`Disparando teste de carga: ${count.toLocaleString('pt-BR')} reqs...`, 'busy');
+
+      try {
+        const queryParams = new URLSearchParams({
+          total: count,
+          tipo: tcCurrentMode,
+          modo: tcExecMode,
+          workers: conc,
+          concurrency: conc,
+          max_connections: conns,
+          timeout: timeout
+        });
+        const res = await fetch(`${API_BASE}/api/benchmark/iniciar?${queryParams.toString()}`, { method: 'POST' });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const errMsg = json.detail || json.error || `HTTP ${res.status}`;
+          appendTcLog(`⚠️ ${errMsg}`, '#fbbf24');
+          tcBtnStart.disabled = false;
+          if (tcBtnStop) tcBtnStop.disabled = true;
+          return;
+        }
+        if (json.status === 'ocupado') {
+          appendTcLog(`⚠️ ${json.detail}`, '#fbbf24');
+          tcBtnStart.disabled = false;
+          if (tcBtnStop) tcBtnStop.disabled = true;
+          return;
+        }
+        appendTcLog(`⚡ Teste aceito! ${count.toLocaleString('pt-BR')} requisições em execução...`, '#34d399');
+        setStatus(`Teste em andamento: ${count.toLocaleString('pt-BR')} reqs`, 'busy');
+      } catch (err) {
+        appendTcLog(`❌ Erro ao iniciar teste: ${err.message}`, '#f87171');
+        tcBtnStart.disabled = false;
+        if (tcBtnStop) tcBtnStop.disabled = true;
+      }
+    }
+
     // Controle de Modo do Teste de Carga (Busca Multi-Médicos vs Envio)
-    let tcCurrentMode = 'busca';
     function setTcMode(mode) {
       tcCurrentMode = mode;
       document.querySelectorAll('.tc-mode-chip').forEach(btn => btn.classList.remove('active'));
@@ -6656,7 +7193,7 @@
       tcBtnStop.addEventListener('click', async () => {
         tcBtnStop.disabled = true;
         try {
-          await fetch(`${API_BASE}/api/teste-carga/parar`, { method: 'POST' });
+          await fetch(`${API_BASE}/api/benchmark/parar`, { method: 'POST' });
           appendTcLog('⏹️ Teste de carga cancelado pelo usuário.', '#f59e0b');
         } catch (err) {
           appendTcLog(`❌ Erro ao parar teste: ${err.message}`, '#f87171');
@@ -6670,13 +7207,24 @@
       if (tcBtnStart) tcBtnStart.disabled = true;
       if (tcBtnStop) tcBtnStop.disabled = false;
       if (tcConcluidoBanner) tcConcluidoBanner.classList.remove('visible');
+      if (typeof selecionarSidebarTab === 'function') selecionarSidebarTab('logs');
       tcBenchmarkStartTime = Date.now();
-      const modoLabel = d.tipo === 'busca' ? '🔍 Busca Concorrente dos Médicos no Banco de Dados (Read Path)' :
-                        (d.tipo === 'envio' ? '📤 Envio de Telemetria Médica do Dataset (Write Path)' :
-                        (d.tipo === 'concorrente' ? '👥 3 Médicos Simultâneos (Envio + Busca)' : '🔄 Misto (Busca + Envio)'));
-      const concLabel = d.concurrency ? ` com concorrência=${d.concurrency}` : '';
-      appendTcLog(`[${d.timestamp}] 🚀 Benchmark iniciado: ${modoLabel} com ${d.total} requisições${concLabel}!`, '#60a5fa');
-      setStatus(`Teste de carga em andamento (${d.total} reqs, conc: ${d.concurrency || 6})...`, 'busy');
+      const modoLabel = d.tipo === 'busca' ? '🔍 Consulta ao Prontuário' :
+                        (d.tipo === 'envio' ? '📤 Envio de Sinais Vitais' :
+                        (d.tipo === 'concorrente' ? '👥 3 Médicos Simulados' : '🔄 Misto'));
+      const execLabel = d.modo === 'burst' ? '👥 Várias Pessoas Juntas' : '⚡ Uma por Vez Rápido';
+      const totalFmt = (d.total || d.agendadas || 0).toLocaleString('pt-BR');
+      appendTcLog(`[${d.timestamp}] 🚀 Teste iniciado: ${execLabel} (${modoLabel}) — ${totalFmt} requisições!`, '#60a5fa');
+      setStatus(`Teste em andamento: ${execLabel} (${totalFmt} reqs)...`, 'busy');
+
+      // Limpar KPIs para novo teste
+      if (tcProgressFill) tcProgressFill.style.width = '0%';
+      if (tcProgressLabel) tcProgressLabel.textContent = `0 / ${totalFmt}`;
+      if (tcProgressPct) tcProgressPct.textContent = '0%';
+      if (tcKpiSent) tcKpiSent.textContent = `0 / ${totalFmt}`;
+      if (tcKpiErrors) tcKpiErrors.textContent = '0';
+      const elSuc = document.getElementById('tc-kpi-sucesso');
+      if (elSuc) elSuc.innerHTML = `0 <span style="font-size: 0.72rem; color: #10b981; font-weight: normal;">(0%)</span>`;
     }
 
     let tcProgressPending = false;
@@ -6684,6 +7232,10 @@
 
     function handleTesteCargaProgresso(d) {
       latestProgData = d;
+
+      const concluidas = (d.concluidas !== undefined) ? d.concluidas : (d.numero || 0);
+      const agendadas = (d.agendadas !== undefined) ? d.agendadas : (d.total || d.total_alvo || 1);
+      const falhas = (d.total_erros !== undefined) ? d.total_erros : (d.erros || 0);
 
       // Cor no terminal por servidor e log instantâneo
       const sCor = d.erro ? '#f87171' : (
@@ -6698,48 +7250,58 @@
       let logText = '';
       const medLabel = d.medico_nome || 'Dr. Carlos';
       const icone = d.medico_icone || '🩺';
+      const numFmt = concluidas.toLocaleString('pt-BR');
       if (d.tipo === 'busca') {
-        logText = `[#${String(d.numero).padStart(3, '0')}] 🔍 [Busca no Banco] ${icone} ${medLabel} ➔ Prontuário Paciente #${d.paciente_id} ➔ ${d.server_id} | ${d.latencia_ms}ms | ${statusIcon}${stratLabel}`;
+        logText = `[#${numFmt}] 🔍 [Busca no Banco] ${icone} ${medLabel} ➔ Prontuário Paciente #${d.paciente_id || 1} ➔ ${d.server_id} | ${d.latencia_ms || 0}ms | ${statusIcon}${stratLabel}`;
       } else {
-        logText = `[#${String(d.numero).padStart(3, '0')}] 📤 [Envio Dataset] ${icone} ${medLabel} ➔ Telemetria #${d.numero} ➔ ${d.server_id} | ${d.latencia_ms}ms | ${statusIcon}${stratLabel}`;
+        logText = `[#${numFmt}] 📤 [Envio Dataset] ${icone} ${medLabel} ➔ Telemetria #${numFmt} ➔ ${d.server_id} | ${d.latencia_ms || 0}ms | ${statusIcon}${stratLabel}`;
       }
-      appendTcLog(logText, sCor);
+
+      const agoraTc = Date.now();
+      // Throttle log no terminal para evitar engasgos do DOM em alta velocidade
+      if (!window._lastTcLogTime || (agoraTc - window._lastTcLogTime > 75) || (concluidas >= agendadas)) {
+        window._lastTcLogTime = agoraTc;
+        appendTcLog(logText, sCor);
+      }
 
       // Atualizar badge de algoritmo adaptativo em tempo real
       if (d.adaptive_strategy && entBadgeAlgo && entSelAlgo && entSelAlgo.value === 'adaptive') {
         entBadgeAlgo.textContent = `⚡ Adaptativo [${ALGO_LABELS[d.adaptive_strategy] || d.adaptive_strategy}]`;
       }
 
-      // Animar nós no diagrama principal com pulsing suave
-      if (d.medico_id) {
-        const medNode = document.getElementById(`node-medico-${d.medico_id}`);
-        if (medNode) {
-          medNode.classList.add('active-node');
-          setTimeout(() => medNode.classList.remove('active-node'), 350);
-        }
-        if (d.tipo === 'busca') {
-          const readPipe = document.getElementById(`pipe-read-m${d.medico_id}`);
-          if (readPipe) {
-            readPipe.classList.add('active-read-flow');
-            animateReadPacketAlongPath(readPipe, 250, () => {
-              if (readPipe) readPipe.classList.remove('active-read-flow');
-            });
+      // Animar nós no diagrama principal com throttling para manter 60 FPS
+      if (!window._lastTcDiagramAnim || (agoraTc - window._lastTcDiagramAnim > 160)) {
+        window._lastTcDiagramAnim = agoraTc;
+        if (d.medico_id) {
+          const medNode = document.getElementById(`node-medico-${d.medico_id}`);
+          if (medNode) {
+            medNode.classList.add('active-node');
+            setTimeout(() => medNode.classList.remove('active-node'), 140);
           }
-        } else {
-          const writePipe = document.getElementById(`pipe-write-m${d.medico_id}`);
-          if (writePipe) {
-            writePipe.classList.add('active-write-flow');
-            animatePacketAlongPath(writePipe, 250, () => {
-              if (writePipe) writePipe.classList.remove('active-write-flow');
-            });
+          if (d.tipo === 'busca') {
+            const readPipe = document.getElementById(`pipe-read-m${d.medico_id}`);
+            if (readPipe) {
+              readPipe.classList.add('active-read-flow');
+              animateReadPacketAlongPath(readPipe, 140, () => {
+                if (readPipe) readPipe.classList.remove('active-read-flow');
+              });
+            }
+          } else {
+            const writePipe = document.getElementById(`pipe-write-m${d.medico_id}`);
+            if (writePipe) {
+              writePipe.classList.add('active-write-flow');
+              animatePacketAlongPath(writePipe, 140, () => {
+                if (writePipe) writePipe.classList.remove('active-write-flow');
+              });
+            }
           }
         }
-      }
 
-      const sNum = parseInt((d.server_id || 'server-01').split('-')[1]);
-      if (!isNaN(sNum)) {
-        updateRoundRobinTurn(sNum);
-        animarNoPainelPrincipal(sNum, d.erro, d.tipo || 'envio');
+        const sNum = parseInt((d.server_id || 'server-01').split('-')[1]);
+        if (!isNaN(sNum)) {
+          updateRoundRobinTurn(sNum);
+          animarNoPainelPrincipal(sNum, d.erro, d.tipo || 'envio');
+        }
       }
 
       // Renderizar barras e KPIs sincronizados com a taxa de atualização da tela (rAF)
@@ -6750,19 +7312,52 @@
           if (!latestProgData) return;
           const pData = latestProgData;
 
-          const pct = Math.min(100, Math.round((pData.numero / pData.total) * 100));
+          const pConcluidas = (pData.concluidas !== undefined) ? pData.concluidas : (pData.numero || 0);
+          const pAgendadas = (pData.agendadas !== undefined) ? pData.agendadas : (pData.total || pData.total_alvo || 1);
+          const pFalhas = (pData.total_erros !== undefined) ? pData.total_erros : (pData.erros || 0);
+          const pIniciadas = (pData.iniciadas !== undefined) ? pData.iniciadas : pConcluidas;
+          const pSucesso = (pData.sucesso !== undefined) ? pData.sucesso : Math.max(0, pConcluidas - pFalhas);
+
+          const pct = Math.min(100, Math.round((pConcluidas / Math.max(1, pAgendadas)) * 100));
           if (tcProgressFill) tcProgressFill.style.width = `${pct}%`;
-          if (tcProgressLabel) tcProgressLabel.textContent = `${pData.numero} / ${pData.total}`;
+          if (tcProgressLabel) tcProgressLabel.textContent = `${pConcluidas.toLocaleString('pt-BR')} / ${pAgendadas.toLocaleString('pt-BR')}`;
           if (tcProgressPct) tcProgressPct.textContent = `${pct}%`;
 
-          if (tcKpiLatency) tcKpiLatency.textContent = `${pData.media_ms} ms`;
-          if (tcKpiErrors) tcKpiErrors.textContent = `${pData.erros}`;
-          if (tcKpiSent) tcKpiSent.textContent = `${pData.numero} / ${pData.total}`;
+          // 4 Estágios do Ciclo de Vida
+          const elAgendadas = document.getElementById('tc-kpi-agendadas');
+          const elIniciadas = document.getElementById('tc-kpi-iniciadas');
+          const elSucesso = document.getElementById('tc-kpi-sucesso');
+          if (elAgendadas) elAgendadas.textContent = pAgendadas.toLocaleString('pt-BR');
+          if (elIniciadas) elIniciadas.textContent = pIniciadas.toLocaleString('pt-BR');
+          if (tcKpiSent) tcKpiSent.textContent = `${pConcluidas.toLocaleString('pt-BR')} / ${pAgendadas.toLocaleString('pt-BR')}`;
+          if (elSucesso) {
+            const pctSuc = Math.round((pSucesso / Math.max(1, pConcluidas)) * 100);
+            elSucesso.innerHTML = `${pSucesso.toLocaleString('pt-BR')} <span style="font-size: 0.72rem; color: #10b981; font-weight: normal;">(${pctSuc}%)</span>`;
+          }
+
+          // Percentis P50 / P95 / P99 e Despacho
+          if (tcKpiLatency) tcKpiLatency.textContent = pData.media_ms !== undefined ? `${pData.media_ms} ms` : '—';
+          const elP50 = document.getElementById('tc-kpi-p50'); if (elP50) elP50.textContent = pData.p50 !== undefined ? `${pData.p50} ms` : '—';
+          const elP95 = document.getElementById('tc-kpi-p95'); if (elP95) elP95.textContent = pData.p95 !== undefined ? `${pData.p95} ms` : '—';
+          const elP99 = document.getElementById('tc-kpi-p99'); if (elP99) elP99.textContent = pData.p99 !== undefined ? `${pData.p99} ms` : '—';
+          const elDelta = document.getElementById('tc-delta-despacho'); if (elDelta) elDelta.textContent = pData.delta_despacho_ms !== undefined ? `${pData.delta_despacho_ms} ms` : '—';
+          if (tcKpiErrors) tcKpiErrors.textContent = pFalhas.toLocaleString('pt-BR');
+
+          // Diagnóstico HTTP
+          const httpCodes = pData.status_codes || pData.codigos_http;
+          if (httpCodes) {
+            const el2xx = document.getElementById('tc-code-2xx'); if (el2xx) el2xx.textContent = (httpCodes['2xx'] || 0).toLocaleString('pt-BR');
+            const el3xx = document.getElementById('tc-code-3xx'); if (el3xx) el3xx.textContent = (httpCodes['3xx'] || 0).toLocaleString('pt-BR');
+            const el4xx = document.getElementById('tc-code-4xx'); if (el4xx) el4xx.textContent = (httpCodes['4xx'] || 0).toLocaleString('pt-BR');
+            const el5xx = document.getElementById('tc-code-5xx'); if (el5xx) el5xx.textContent = (httpCodes['5xx'] || 0).toLocaleString('pt-BR');
+          }
+          const elTimeouts = document.getElementById('tc-code-timeouts'); if (elTimeouts) elTimeouts.textContent = (pData.timeouts || 0).toLocaleString('pt-BR');
+          const elConnErr = document.getElementById('tc-code-conn-err'); if (elConnErr) elConnErr.textContent = (pData.erros_conexao || 0).toLocaleString('pt-BR');
 
           if (tcBenchmarkStartTime) {
             const seg = (Date.now() - tcBenchmarkStartTime) / 1000;
             if (seg > 0.3) {
-              const rps = (pData.numero / seg).toFixed(1);
+              const rps = (pConcluidas / seg).toFixed(1);
               if (tcKpiRps) tcKpiRps.textContent = `${rps}`;
             }
           }
@@ -6810,21 +7405,53 @@
       if (tcBtnStart) tcBtnStart.disabled = false;
       if (tcBtnStop) tcBtnStop.disabled = true;
       if (tcProgressFill) tcProgressFill.style.width = '100%';
-      if (tcProgressLabel) tcProgressLabel.textContent = `${d.total_enviadas} / ${d.total_alvo}`;
+
+      const concluidas = (d.concluidas !== undefined) ? d.concluidas : (d.total_enviadas !== undefined ? d.total_enviadas : (d.numero || 0));
+      const agendadas = (d.agendadas !== undefined) ? d.agendadas : (d.total_alvo !== undefined ? d.total_alvo : concluidas);
+      const falhas = (d.total_erros !== undefined) ? d.total_erros : (d.erros || 0);
+      const iniciadas = (d.iniciadas !== undefined) ? d.iniciadas : concluidas;
+      const sucesso = (d.sucesso !== undefined) ? d.sucesso : Math.max(0, concluidas - falhas);
+
+      if (tcProgressLabel) tcProgressLabel.textContent = `${concluidas.toLocaleString('pt-BR')} / ${agendadas.toLocaleString('pt-BR')}`;
       if (tcProgressPct) tcProgressPct.textContent = '100%';
       if (tcConcluidoBanner) tcConcluidoBanner.classList.add('visible');
 
-      if (tcKpiLatency) tcKpiLatency.textContent = `${d.media_ms} ms`;
-      if (tcKpiErrors) tcKpiErrors.textContent = `${d.erros}`;
-      if (tcKpiSent) tcKpiSent.textContent = `${d.total_enviadas}`;
+      const elAgendadas = document.getElementById('tc-kpi-agendadas'); if (elAgendadas) elAgendadas.textContent = agendadas.toLocaleString('pt-BR');
+      const elIniciadas = document.getElementById('tc-kpi-iniciadas'); if (elIniciadas) elIniciadas.textContent = iniciadas.toLocaleString('pt-BR');
+      const elSucesso = document.getElementById('tc-kpi-sucesso');
+      if (elSucesso) {
+        const pct = Math.round((sucesso / Math.max(1, concluidas)) * 100);
+        elSucesso.innerHTML = `${sucesso.toLocaleString('pt-BR')} <span style="font-size: 0.72rem; color: #10b981; font-weight: normal;">(${pct}%)</span>`;
+      }
+      if (tcKpiSent) tcKpiSent.textContent = `${concluidas.toLocaleString('pt-BR')}`;
 
-      appendTcLog(`[${d.timestamp}] 🏁 Teste concluído com sucesso! ${d.total_enviadas} requisições enviadas (${d.erros} falhas, média ${d.media_ms}ms).`, '#34d399');
-      setStatus('Teste de carga concluído com sucesso', 'ready');
+      if (tcKpiLatency) tcKpiLatency.textContent = d.media_ms !== undefined ? `${d.media_ms} ms` : '—';
+      const elP50 = document.getElementById('tc-kpi-p50'); if (elP50) elP50.textContent = d.p50 !== undefined ? `${d.p50} ms` : '—';
+      const elP95 = document.getElementById('tc-kpi-p95'); if (elP95) elP95.textContent = d.p95 !== undefined ? `${d.p95} ms` : '—';
+      const elP99 = document.getElementById('tc-kpi-p99'); if (elP99) elP99.textContent = d.p99 !== undefined ? `${d.p99} ms` : '—';
+      const elDelta = document.getElementById('tc-delta-despacho'); if (elDelta) elDelta.textContent = d.delta_despacho_ms !== undefined ? `${d.delta_despacho_ms} ms` : '—';
+      if (d.rps && tcKpiRps) tcKpiRps.textContent = `${d.rps}`;
+      if (tcKpiErrors) tcKpiErrors.textContent = falhas.toLocaleString('pt-BR');
+
+      const httpCodes = d.status_codes || d.codigos_http;
+      if (httpCodes) {
+        const el2xx = document.getElementById('tc-code-2xx'); if (el2xx) el2xx.textContent = (httpCodes['2xx'] || 0).toLocaleString('pt-BR');
+        const el3xx = document.getElementById('tc-code-3xx'); if (el3xx) el3xx.textContent = (httpCodes['3xx'] || 0).toLocaleString('pt-BR');
+        const el4xx = document.getElementById('tc-code-4xx'); if (el4xx) el4xx.textContent = (httpCodes['4xx'] || 0).toLocaleString('pt-BR');
+        const el5xx = document.getElementById('tc-code-5xx'); if (el5xx) el5xx.textContent = (httpCodes['5xx'] || 0).toLocaleString('pt-BR');
+      }
+      const elTimeouts = document.getElementById('tc-code-timeouts'); if (elTimeouts) elTimeouts.textContent = (d.timeouts || 0).toLocaleString('pt-BR');
+      const elConnErr = document.getElementById('tc-code-conn-err'); if (elConnErr) elConnErr.textContent = (d.erros_conexao || 0).toLocaleString('pt-BR');
+
+      const durStr = d.duracao_segundos ? ` em ${d.duracao_segundos}s` : '';
+      const despStr = d.delta_despacho_ms !== undefined ? ` (ΔT despacho: ${d.delta_despacho_ms}ms)` : '';
+      appendTcLog(`[${d.timestamp}] 🏁 Benchmark concluído! ${concluidas.toLocaleString('pt-BR')} reqs enviadas${durStr}${despStr} | P50: ${d.p50 || '—'}ms, P99: ${d.p99 || '—'}ms, ${falhas.toLocaleString('pt-BR')} falhas.`, '#34d399');
+      setStatus('Benchmark concluído', 'ready');
     }
 
     async function syncTesteCargaStatus() {
       try {
-        const res = await fetch(`${API_BASE}/api/teste-carga/status`);
+        const res = await fetch(`${API_BASE}/api/benchmark/status`);
         if (!res.ok) return;
         const d = await res.json();
         if (d.running) {
@@ -6839,7 +7466,7 @@
           }
         }
       } catch (err) {
-        console.warn('Erro ao verificar status do teste de carga:', err);
+        console.warn('Erro ao verificar status do benchmark:', err);
       }
     }
 
@@ -7390,6 +8017,7 @@
 
     // Start SSE Connection and Polling Fallback on load
     window.addEventListener('DOMContentLoaded', () => {
+      clearActiveNodes();
       connectSSE();
       startPollingFallback();
       syncEscalaStatus();
@@ -8118,8 +8746,20 @@
       } else {
         const lim = selLimit ? parseInt(selLimit.value) : 12;
         const vel = selSpeed ? parseFloat(selSpeed.value) : 1.0;
-        await fetch(`${API_BASE}/api/iniciar?limite=${lim}&velocidade=${vel}`, { method: 'POST' });
         setEnvioState(true);
+        // Feedback visual imediato nos nós de envio
+        const activeMedNode = document.getElementById('node-medico-1') || nodeClient;
+        if (activeMedNode) activeMedNode.classList.add('active-node');
+        try {
+          const res = await fetch(`${API_BASE}/api/iniciar?limite=${lim}&velocidade=${vel}`, { method: 'POST' });
+          const json = await res.json().catch(() => ({}));
+          if (json.status === 'ocupado') {
+            await fetch(`${API_BASE}/api/reiniciar`, { method: 'POST' });
+            await fetch(`${API_BASE}/api/iniciar?limite=${lim}&velocidade=${vel}`, { method: 'POST' });
+          }
+        } catch (err) {
+          console.error("Erro ao iniciar envio:", err);
+        }
       }
     }
 
@@ -8142,6 +8782,8 @@
 
     async function passoEnvio() {
       if (isEnvioRunning) return;
+      const activeMedNode = document.getElementById('node-medico-1') || nodeClient;
+      if (activeMedNode) activeMedNode.classList.add('active-node');
       await fetch(`${API_BASE}/api/proximo`, { method: 'POST' });
     }
 
@@ -8151,8 +8793,18 @@
         await fetch(`${API_BASE}/api/busca/pausar`, { method: 'POST' });
         setBuscaState(false);
       } else {
-        await fetch(`${API_BASE}/api/busca/iniciar?intervalo=2.0`, { method: 'POST' });
         setBuscaState(true);
+        if (nodeLb) nodeLb.classList.add('active-node', 'active-node-read');
+        try {
+          const res = await fetch(`${API_BASE}/api/busca/iniciar?intervalo=1.5`, { method: 'POST' });
+          const json = await res.json().catch(() => ({}));
+          if (json.status === 'ocupado') {
+            await fetch(`${API_BASE}/api/busca/pausar`, { method: 'POST' });
+            await fetch(`${API_BASE}/api/busca/iniciar?intervalo=1.5`, { method: 'POST' });
+          }
+        } catch (err) {
+          console.error("Erro ao iniciar busca:", err);
+        }
       }
     }
 
@@ -8171,6 +8823,7 @@
     }
 
     async function passoBusca() {
+      if (nodeLb) nodeLb.classList.add('active-node', 'active-node-read');
       await fetch(`${API_BASE}/api/busca/proximo`, { method: 'POST' });
     }
 
@@ -8190,7 +8843,7 @@
         }
       }
       if (icon) icon.textContent = running ? '⏸️' : '⚡';
-      if (lbl) lbl.textContent = running ? 'Pausar 3 Médicos' : '3 Médicos (Envio + Busca)';
+      if (lbl) lbl.textContent = running ? 'Pausar 3 Médicos' : '3 Médicos (Misto)';
     }
 
     async function toggle3MedicosSimultaneo() {
@@ -8221,50 +8874,60 @@
 
     // 4. Reiniciar Tudo (Envio + Busca + Contadores)
     async function reiniciarTudo() {
-      await fetch(`${API_BASE}/api/reiniciar`, { method: 'POST' });
-      await fetch(`${API_BASE}/api/busca/pausar`, { method: 'POST' });
+      try {
+        await fetch(`${API_BASE}/api/reiniciar`, { method: 'POST' });
+        await fetch(`${API_BASE}/api/busca/pausar`, { method: 'POST' });
+      } catch (_) {}
+      lastPollId = 0;
       setEnvioState(false);
       setBuscaState(false);
       set3MedicosSimultaneoState(false);
       clearActiveNodes();
+      updateRoundRobinTurn(0);
+      if (typeof atualizarBadgesDb === 'function') atualizarBadgesDb(0);
       if (metricQueries) metricQueries.textContent = '0';
       if (metricQueryLat) metricQueryLat.textContent = '0ms';
+      setStatus('Simulação reiniciada', 'ready');
     }
 
     // Animação de voo do pacote de LEITURA (Read Path)
     let readPacketAnimFrameId = null;
     let readPacketFadeTimer = null;
     function animateReadPacketAlongPath(pathElement, duration = 300, onComplete = null) {
-      const readPacket = document.getElementById('flying-packet-read');
-      if (!pathElement || !readPacket) {
+      const readPacketTemplate = document.getElementById('flying-packet-read');
+      const svgCanvas = document.getElementById('arch-canvas');
+      if (!pathElement || !readPacketTemplate || !svgCanvas) {
         if (onComplete) onComplete();
         return;
       }
-      // Cancelar animação anterior para evitar colisão de opacity
-      if (readPacketAnimFrameId) { cancelAnimationFrame(readPacketAnimFrameId); readPacketAnimFrameId = null; }
-      if (readPacketFadeTimer) { clearTimeout(readPacketFadeTimer); readPacketFadeTimer = null; }
+
+      // Clone para permitir múltiplas animações de leitura simultâneas
+      const clone = readPacketTemplate.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.opacity = '1';
+      clone.style.pointerEvents = 'none';
+      svgCanvas.appendChild(clone);
+
       const length = pathElement.getTotalLength();
       const startTime = performance.now();
-      readPacket.style.opacity = '1';
+      let frameId = null;
 
       function step(currentTime) {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
         const point = pathElement.getPointAtLength(progress * length);
-        readPacket.setAttribute('transform', `translate(${point.x}, ${point.y})`);
+        clone.setAttribute('transform', `translate(${point.x}, ${point.y})`);
 
         if (progress < 1) {
-          readPacketAnimFrameId = requestAnimationFrame(step);
+          frameId = requestAnimationFrame(step);
         } else {
-          readPacketAnimFrameId = null;
-          readPacketFadeTimer = setTimeout(() => {
-            readPacket.style.opacity = '0';
-            readPacketFadeTimer = null;
+          setTimeout(() => {
+            clone.remove();
             if (onComplete) onComplete();
           }, 40);
         }
       }
-      readPacketAnimFrameId = requestAnimationFrame(step);
+      frameId = requestAnimationFrame(step);
     }
 
     // Animar Consulta no Diagrama com Médicos Individuais e Read Path
@@ -8309,6 +8972,374 @@
         });
       });
     }
+
+    // ── Gestão e Visualização C1000K Distribuído ──
+    const COORD_BASE = 'http://localhost:8900';
+    let c1000kModoAtivo = 'c1000k_tcp';
+    let c1000kMetaAtiva = 1000;
+    let c1000kPollInterval = null;
+    let c1000kFastPollTimer = null;
+    let c1000kDiagramAnimTimer = null;
+    let c1000kCountdownTimer = null;
+    let c1000kStartTime = null;
+
+    const modalC1000k = document.getElementById('modal-c1000k');
+    const btnOpenC1000k = document.getElementById('btn-open-c1000k-header');
+    const c1000kModalClose = document.getElementById('c1000k-modal-close');
+
+    if (btnOpenC1000k) btnOpenC1000k.addEventListener('click', () => abrirModalC1000k());
+    if (c1000kModalClose) c1000kModalClose.addEventListener('click', () => fecharModalC1000k());
+    if (modalC1000k) {
+      modalC1000k.addEventListener('click', (e) => {
+        if (e.target === modalC1000k) fecharModalC1000k();
+      });
+    }
+
+    function abrirModalC1000k() {
+      if (modalC1000k) modalC1000k.classList.add('active');
+      atualizarStatusC1000k();
+      if (!c1000kPollInterval && !c1000kFastPollTimer) {
+        c1000kPollInterval = setInterval(atualizarStatusC1000k, 1500);
+      }
+    }
+
+    function fecharModalC1000k() {
+      if (modalC1000k) modalC1000k.classList.remove('active');
+      if (c1000kPollInterval && !c1000kFastPollTimer) {
+        clearInterval(c1000kPollInterval);
+        c1000kPollInterval = null;
+      }
+    }
+
+    function setC1000kModo(modo) {
+      c1000kModoAtivo = modo;
+      const bTcp = document.getElementById('btn-c1000k-modo-tcp');
+      const bHttp = document.getElementById('btn-c1000k-modo-http');
+      if (bTcp) bTcp.classList.toggle('active', modo === 'c1000k_tcp');
+      if (bHttp) bHttp.classList.toggle('active', modo === 'http1000k');
+      const pStatus = document.getElementById('c1000k-progress-status');
+      if (pStatus) {
+        pStatus.textContent = modo === 'c1000k_tcp'
+          ? 'Modo A Selecionado: Conexões TCP Persistentes Simultâneas'
+          : 'Modo B Selecionado: Disparo HTTP Coordenado na Barreira T0';
+      }
+    }
+
+    function setC1000kMeta(meta, el) {
+      c1000kMetaAtiva = meta;
+      document.querySelectorAll('#c1000k-etapas-chips button').forEach(b => b.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      const lbl = document.getElementById('lbl-c1000k-meta');
+      if (lbl) lbl.textContent = meta.toLocaleString();
+      const pCount = document.getElementById('c1000k-progress-count');
+      if (pCount) pCount.textContent = `0 / ${meta.toLocaleString('pt-BR')} (0%)`;
+      const pFill = document.getElementById('c1000k-progress-fill');
+      if (pFill) pFill.style.width = '0%';
+    }
+
+    // Animação Contínua no Diagrama SVG Principal durante o teste C1000K
+    function iniciarAnimacaoC1000kDiagrama() {
+      if (c1000kDiagramAnimTimer) clearInterval(c1000kDiagramAnimTimer);
+
+      let stepCount = 0;
+      c1000kDiagramAnimTimer = setInterval(() => {
+        stepCount++;
+        const sNum = (stepCount % (reservaAtiva ? 4 : 3)) + 1;
+        updateRoundRobinTurn(sNum);
+
+        // Ilumina Load Balancer com brilho radiante
+        if (nodeLb) nodeLb.classList.add('active-node', 'active-node-read');
+
+        // Ilumina médico cliente de origem
+        const medId = (stepCount % 3) + 1;
+        const medNode = document.getElementById(`node-medico-${medId}`) || nodeClient;
+        if (medNode) {
+          medNode.classList.add('active-node');
+          setTimeout(() => medNode && medNode.classList.remove('active-node'), 140);
+        }
+
+        // Ilumina pipe do cliente ao Load Balancer
+        const readPipe = document.getElementById(`pipe-read-m${medId}`);
+        if (readPipe) {
+          readPipe.classList.add('active-read-flow');
+          setTimeout(() => readPipe && readPipe.classList.remove('active-read-flow'), 140);
+        }
+
+        // Ilumina o pipe do Load Balancer para o servidor
+        const pipeSrv = (sNum === 1 ? pipeLbS1 : (sNum === 2 ? pipeLbS2 : (sNum === 3 ? pipeLbS3 : pipeLbS4)));
+        const sNode = (sNum === 1 ? nodeS1 : (sNum === 2 ? nodeS2 : (sNum === 3 ? nodeS3 : nodeS4)));
+        const dbN = (sNum === 1 ? nodeDb1 : (sNum === 2 ? nodeDb2 : (sNum === 3 ? nodeDb3 : nodeDb4)));
+
+        if (pipeSrv) {
+          pipeSrv.classList.add('active-flow-write');
+          animatePacketAlongPath(pipeSrv, 130, () => {
+            if (pipeSrv) pipeSrv.classList.remove('active-flow-write');
+          });
+        }
+
+        if (sNode) {
+          sNode.classList.add('active-node');
+          setTimeout(() => sNode && sNode.classList.remove('active-node'), 160);
+        }
+
+        if (dbN) {
+          dbN.classList.add('active-replication');
+          setTimeout(() => dbN && dbN.classList.remove('active-replication'), 180);
+        }
+      }, 100);
+    }
+
+    function pararAnimacaoC1000kDiagrama() {
+      if (c1000kDiagramAnimTimer) {
+        clearInterval(c1000kDiagramAnimTimer);
+        c1000kDiagramAnimTimer = null;
+      }
+      if (nodeLb) nodeLb.classList.remove('active-node', 'active-node-read');
+      [nodeS1, nodeS2, nodeS3, nodeS4].forEach(s => s && s.classList.remove('active-node'));
+      [nodeDb1, nodeDb2, nodeDb3, nodeDb4].forEach(d => d && d.classList.remove('active-replication'));
+      [pipeLbS1, pipeLbS2, pipeLbS3, pipeLbS4].forEach(p => p && p.classList.remove('active-flow-write', 'active-read-flow'));
+    }
+
+    async function atualizarStatusC1000k() {
+      const statusLbl = document.getElementById('c1000k-coord-status');
+      const dot = document.getElementById('c1000k-pulse-dot');
+      const agCount = document.getElementById('c1000k-agentes-count');
+      const tbody = document.getElementById('c1000k-agentes-tbody');
+      const pStatus = document.getElementById('c1000k-progress-status');
+      const pCount = document.getElementById('c1000k-progress-count');
+      const pFill = document.getElementById('c1000k-progress-fill');
+
+      try {
+        const resp = await fetch(`${COORD_BASE}/api/agentes`, { signal: AbortSignal.timeout(1200) });
+        if (!resp.ok) throw new Error('Falha HTTP');
+        const data = await resp.json();
+        const agentes = data.agentes || [];
+
+        if (statusLbl) {
+          statusLbl.textContent = '🟢 Online (:8900 Pronto para Teste)';
+          statusLbl.style.color = '#34d399';
+        }
+        if (dot) dot.style.background = '#10b981';
+        if (agCount) agCount.textContent = agentes.length;
+
+        // Atualiza KPIs e Progresso do Teste
+        const respStatus = await fetch(`${COORD_BASE}/api/teste/status`, { signal: AbortSignal.timeout(1200) });
+        if (respStatus.ok) {
+          const st = await respStatus.json();
+          const kConns = document.getElementById('c1000k-kpi-conns');
+          const kRps = document.getElementById('c1000k-kpi-rps');
+          const kDisp = document.getElementById('c1000k-kpi-dispersao');
+          const kLat = document.getElementById('c1000k-kpi-latencia');
+
+          const connsEst = st.conexoes_estabelecidas || 0;
+          const reqsConcl = st.requisicoes_concluidas || 0;
+          const meta = c1000kMetaAtiva || 1000;
+          const valorAtual = c1000kModoAtivo === 'c1000k_tcp' ? connsEst : reqsConcl;
+
+          if (kConns) kConns.textContent = connsEst.toLocaleString('pt-BR');
+          if (kRps) kRps.textContent = `${reqsConcl.toLocaleString('pt-BR')} reqs`;
+          if (kDisp) kDisp.textContent = `${(st.dispersao_ms || 0).toFixed(2)} ms`;
+          if (kLat) kLat.textContent = `${Math.round(st.latencia_p50_ms || 0)}ms / ${Math.round(st.latencia_p99_ms || 0)}ms`;
+
+          // Progresso visual na barra
+          const pct = Math.min(100, Math.round((valorAtual / Math.max(1, meta)) * 100));
+          if (pFill) pFill.style.width = `${pct}%`;
+          if (pCount) pCount.textContent = `${valorAtual.toLocaleString('pt-BR')} / ${meta.toLocaleString('pt-BR')} (${pct}%)`;
+
+          // Estado da execução
+          const estado = st.estado || st.status;
+          if (estado === 'executando' || estado === 'em_execucao') {
+            if (pStatus) {
+              pStatus.innerHTML = `<span style="color: #38bdf8; animation: blink 1s infinite alternate;">⚡ DISPARO EM ANDAMENTO: ${valorAtual.toLocaleString('pt-BR')} processadas...</span>`;
+            }
+          } else if (estado === 'cancelado') {
+            if (pStatus && !c1000kCountdownTimer) {
+              pStatus.innerHTML = `<span style="color: #f87171; font-weight: 700;">⏹️ TESTE CANCELADO.</span>`;
+            }
+            if (pFill) {
+              pFill.style.background = '#ef4444';
+            }
+            if (c1000kFastPollTimer) {
+              clearInterval(c1000kFastPollTimer);
+              c1000kFastPollTimer = null;
+            }
+            pararAnimacaoC1000kDiagrama();
+          } else if (estado === 'concluido' || (pct >= 100 && c1000kFastPollTimer)) {
+            if (pStatus) {
+              pStatus.innerHTML = `<span style="color: #34d399; font-weight: 800;">🎉 TESTE CONCLUÍDO COM SUCESSO! (${valorAtual.toLocaleString('pt-BR')} entregues)</span>`;
+            }
+            if (pFill) {
+              pFill.style.background = 'linear-gradient(90deg, #10b981, #059669)';
+              pFill.style.width = '100%';
+            }
+            if (c1000kFastPollTimer) {
+              clearInterval(c1000kFastPollTimer);
+              c1000kFastPollTimer = null;
+            }
+            setTimeout(pararAnimacaoC1000kDiagrama, 1500);
+          }
+        }
+
+        if (tbody) {
+          if (agentes.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="padding: 12px; text-align: center; color: #64748b;">Nenhum agente conectado. Inicie agentes com <code>python benchmark_c1000k/agentes/python_async/agente.py</code></td></tr>`;
+          } else {
+            tbody.innerHTML = agentes.map(ag => {
+              const isShooting = (c1000kFastPollTimer !== null);
+              const badgeClass = isShooting ? 'status-busy' : `status-${ag.status}`;
+              const badgeLabel = isShooting ? 'DISPARANDO ⚡' : ag.status.toUpperCase();
+              return `
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                  <td style="padding: 4px 6px; font-weight: 700; color: #38bdf8;">${ag.agente_id}</td>
+                  <td style="padding: 4px 6px; font-family: monospace;">${ag.ip_origem}</td>
+                  <td style="padding: 4px 6px;">${ag.linguagem === 'rust' ? '🦀 Rust' : '🐍 Python'}</td>
+                  <td style="padding: 4px 6px; color: #fbbf24;">${(ag.alocacao_meta || 0).toLocaleString()}</td>
+                  <td style="padding: 4px 6px;">${ag.rtt_ms}ms / ${ag.clock_offset_ms}ms</td>
+                  <td style="padding: 4px 6px;"><span class="status-badge ${badgeClass}">${badgeLabel}</span></td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+
+      } catch (err) {
+        if (statusLbl) {
+          statusLbl.textContent = '⚠️ Coordenador (:8900) offline. Inicie: bash benchmark_c1000k/scripts/iniciar_coordenador.sh';
+          statusLbl.style.color = '#f87171';
+        }
+        if (dot) dot.style.background = '#ef4444';
+        if (agCount) agCount.textContent = '0';
+      }
+    }
+
+    async function prepararTesteC1000k() {
+      const pStatus = document.getElementById('c1000k-progress-status');
+      const pFill = document.getElementById('c1000k-progress-fill');
+      if (pFill) pFill.style.width = '0%';
+      if (pStatus) pStatus.textContent = '⏳ Alocando cotas e sincronizando relógios dos agentes...';
+
+      try {
+        const resp = await fetch(`${COORD_BASE}/api/teste/preparar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            modo: c1000kModoAtivo,
+            target_url: 'http://localhost:8000',
+            total_meta: c1000kMetaAtiva,
+          }),
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          if (pStatus) {
+            pStatus.innerHTML = `<span style="color: #34d399;">✓ Pronto! ${data.meta_total.toLocaleString('pt-BR')} cotas alocadas em ${data.agentes_participantes} agentes. Clique em "Disparar T0"!</span>`;
+          }
+          addLog(new Date().toLocaleTimeString(), `🌐 C1000K: Teste ${data.modo} preparado para ${data.meta_total.toLocaleString()} conexões com ${data.agentes_participantes} agentes!`, 'info');
+          atualizarStatusC1000k();
+        } else {
+          alert(`Erro ao preparar: ${data.detail || JSON.stringify(data)}`);
+          if (pStatus) pStatus.textContent = 'Erro ao preparar teste.';
+        }
+      } catch (e) {
+        alert('Coordenador (:8900) inacessível.');
+        if (pStatus) pStatus.textContent = 'Coordenador (:8900) offline.';
+      }
+    }
+
+    async function dispararT0C1000k() {
+      const pStatus = document.getElementById('c1000k-progress-status');
+      const pFill = document.getElementById('c1000k-progress-fill');
+      const antecedencia = 2.5;
+
+      try {
+        const resp = await fetch(`${COORD_BASE}/api/teste/disparar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ antecedencia_segundos: antecedencia }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          alert(`Erro ao disparar: ${data.detail || JSON.stringify(data)}`);
+          return;
+        }
+
+        // 1. Contagem regressiva visual e sincronizada da Barreira T0
+        let restante = antecedencia;
+        if (c1000kCountdownTimer) clearInterval(c1000kCountdownTimer);
+
+        if (pStatus) {
+          pStatus.innerHTML = `<span style="color: #fbbf24; font-weight: 700;">⏳ Sincronizando Barreira T0: Disparo em ${restante.toFixed(1)}s...</span>`;
+        }
+
+        c1000kCountdownTimer = setInterval(() => {
+          restante -= 0.1;
+          if (restante > 0) {
+            if (pStatus) {
+              pStatus.innerHTML = `<span style="color: #fbbf24; font-weight: 700;">⏳ Sincronizando Barreira T0: Disparo em ${restante.toFixed(1)}s...</span>`;
+            }
+          } else {
+            clearInterval(c1000kCountdownTimer);
+            c1000kCountdownTimer = null;
+
+            // 2. DISPARO ATIVADO: Ativa Animações do Diagrama e Polling em Alta Frequência
+            if (pStatus) {
+              pStatus.innerHTML = `<span style="color: #38bdf8; font-weight: 800; animation: blink 0.8s infinite alternate;">🚀 DISPARO COORDENADO ATIVO! Alta pressão no cluster...</span>`;
+            }
+            iniciarAnimacaoC1000kDiagrama();
+
+            if (c1000kFastPollTimer) clearInterval(c1000kFastPollTimer);
+            c1000kFastPollTimer = setInterval(atualizarStatusC1000k, 120);
+          }
+        }, 100);
+
+        addLog(new Date().toLocaleTimeString(), `⚡ C1000K: Barreira T0 programada para ${data.t0_iso} (em ${antecedencia}s)!`, 'complete');
+
+      } catch (e) {
+        alert('Coordenador (:8900) inacessível.');
+      }
+    }
+
+    async function cancelarTesteC1000k() {
+      if (c1000kCountdownTimer) { clearInterval(c1000kCountdownTimer); c1000kCountdownTimer = null; }
+      if (c1000kFastPollTimer) { clearInterval(c1000kFastPollTimer); c1000kFastPollTimer = null; }
+      pararAnimacaoC1000kDiagrama();
+
+      const pStatus = document.getElementById('c1000k-progress-status');
+      const pFill = document.getElementById('c1000k-progress-fill');
+      const pCount = document.getElementById('c1000k-progress-count');
+
+      if (pStatus) {
+        pStatus.innerHTML = '<span style="color: #f87171; font-weight: 700;">⏹️ Cancelando teste no Coordenador...</span>';
+      }
+      if (pFill) {
+        pFill.style.background = '#ef4444';
+      }
+      if (pCount) pCount.textContent = 'Cancelado';
+
+      try {
+        const resp = await fetch(`${COORD_BASE}/api/teste/cancelar`, { method: 'POST' });
+        if (resp.ok) {
+          addLog(new Date().toLocaleTimeString(), '⏹️ C1000K: Teste cancelado no Coordenador (:8900).', 'warning');
+          if (pStatus) {
+            pStatus.innerHTML = '<span style="color: #f87171; font-weight: 700;">⏹️ Teste cancelado com sucesso.</span>';
+          }
+        } else {
+          const errData = await resp.json().catch(() => ({}));
+          addLog(new Date().toLocaleTimeString(), `⚠️ Erro ao cancelar teste: ${errData.detail || resp.statusText}`, 'error');
+        }
+      } catch (e) {
+        console.error('Erro ao cancelar teste C1000K:', e);
+        addLog(new Date().toLocaleTimeString(), `⚠️ Falha ao contactar Coordenador: ${e.message}`, 'error');
+      }
+
+      await atualizarStatusC1000k();
+    }
+
+    window.setC1000kModo = setC1000kModo;
+    window.setC1000kMeta = setC1000kMeta;
+    window.prepararTesteC1000k = prepararTesteC1000k;
+    window.dispararT0C1000k = dispararT0C1000k;
+    window.cancelarTesteC1000k = cancelarTesteC1000k;
+    window.atualizarStatusC1000k = atualizarStatusC1000k;
 
   </script>
 </body>

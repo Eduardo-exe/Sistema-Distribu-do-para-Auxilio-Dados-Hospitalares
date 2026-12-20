@@ -1,0 +1,118 @@
+# docker-compose.interscity-middleware.yml
+# Topologia original (4 Servidores SQLite + Load Balancer + Monitor :5000)
+# substituindo APENAS o Apache Kafka pelo InterSCity + RabbitMQ.
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    container_name: isc-mw-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.11
+
+  resource-cataloguer:
+    build: .
+    command: python -m interscity.services.resource_cataloguer --port 8002
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.21
+
+  resource-adaptor:
+    build: .
+    command: python -m interscity.services.resource_adaptor --port 8001 --catalog-url http://192.168.56.21:8002
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+      CATALOG_URL: http://192.168.56.21:8002
+    ports:
+      - "8001:8001"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.22
+
+  interscity-bridge:
+    build: .
+    command: python -m interscity.bridge_legacy
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+      HOSPITAL_SERVERS: http://192.168.56.13:8001,http://192.168.56.14:8002,http://192.168.56.15:8003,http://192.168.56.16:8004
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      server1:
+        condition: service_started
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.23
+
+  server1:
+    build: .
+    command: python server/app.py --port 8001 --server-id server-01 --db-path databases/server1.db
+    volumes: ["./databases:/app/databases"]
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.13
+
+  server2:
+    build: .
+    command: python server/app.py --port 8002 --server-id server-02 --db-path databases/server2.db
+    volumes: ["./databases:/app/databases"]
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.14
+
+  server3:
+    build: .
+    command: python server/app.py --port 8003 --server-id server-03 --db-path databases/server3.db
+    volumes: ["./databases:/app/databases"]
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.15
+
+  server4:
+    build: .
+    command: python server/app.py --port 8004 --server-id server-04 --db-path databases/server4.db
+    volumes: ["./databases:/app/databases"]
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.16
+
+  balanceador:
+    build: .
+    command: python load_balancer/balancer.py --port 8000 --servidores http://192.168.56.13:8001,http://192.168.56.14:8002,http://192.168.56.15:8003 --servidores-reserva http://192.168.56.16:8004 --algorithm round_robin --auto-scale
+    ports:
+      - "8000:8000"
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.12
+
+  monitor:
+    build: .
+    command: python visualizacao/monitor.py
+    ports:
+      - "5000:5000"
+    networks:
+      rede_hospitalar:
+        ipv4_address: 192.168.56.17
+
+networks:
+  rede_hospitalar:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.56.0/24

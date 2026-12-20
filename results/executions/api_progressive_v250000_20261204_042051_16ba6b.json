@@ -1,0 +1,44 @@
+{
+  "execution_id": "api_progressive_v250000_20261204_042051_16ba6b",
+  "timestamp_utc": "2026-12-04T04:20:51.360950+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "api",
+  "scenario": "progressive_v250000",
+  "concurrency": 100,
+  "planned_ops": 250000,
+  "executed_ops": 250000,
+  "not_executed_ops": 0,
+  "success_ops": 249999,
+  "failed_ops": 1,
+  "balance_valid": true,
+  "duration_s": 786.7054,
+  "throughput_ops_s": 317.78,
+  "error_rate_pct": 0.0004,
+  "latency_ms": {
+    "avg": 303.0765,
+    "min": 8.4357,
+    "max": 5132.6529,
+    "p50": 200.4686,
+    "p90": 696.4103,
+    "p95": 940.7731,
+    "p99": 1630.9019,
+    "p99_9": 2687.7749
+  },
+  "resources": {
+    "cpu_avg_pct": 46.37,
+    "cpu_max_pct": 75.4,
+    "ram_avg_mb": 8634.68,
+    "ram_max_mb": 8731.22
+  },
+  "extra": {
+    "mode": "mixed",
+    "timeouts": 0
+  }
+}

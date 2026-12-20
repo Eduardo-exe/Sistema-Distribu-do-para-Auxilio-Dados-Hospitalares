@@ -10,8 +10,7 @@ simultaneamente para o cluster:
   - Consultas Periódicas de Prontuários (Read Path) em paralelo (--com-consultas)
 
 Suporta dois canais de envio:
-  - HTTP direto (padrão): envia requisições POST para o Load Balancer (:8000)
-  - Middleware Apache Kafka (--via-kafka): publica no tópico do Kafka MOM (:9092)
+  - API Gateway InterSCity (:8000) -> Resource Adaptor -> RabbitMQ AMQP -> Data Collector
 
 Uso:
     # Executar equipe médica completa (envio e consultas em paralelo):
@@ -78,7 +77,6 @@ def enviar_fluxo_medico(
     url: str,
     intervalo: float,
     limite: int = 0,
-    via_kafka: bool = False,
     lock_print: Optional[threading.Lock] = None,
     pids_enviados: Optional[List[int]] = None,
     stop_event: Optional[threading.Event] = None,

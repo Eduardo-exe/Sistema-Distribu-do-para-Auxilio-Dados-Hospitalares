@@ -1,0 +1,26 @@
+groups:
+  - name: interscity_hospital_alerts
+    rules:
+      - alert: InterSCityServiceDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Microsserviço InterSCity indisponível ({{ $labels.job }})"
+
+      - alert: InterSCityHighErrorRate
+        expr: rate(interscity_api_gateway_requests_total{status="error"}[1m]) > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taxa elevada de erros no API Gateway (>5 err/s)"
+
+      - alert: InterSCityHighLatencyP99
+        expr: histogram_quantile(0.99, rate(interscity_api_gateway_request_latency_seconds_bucket[1m])) > 1.0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latência P99 acima de 1s no API Gateway"

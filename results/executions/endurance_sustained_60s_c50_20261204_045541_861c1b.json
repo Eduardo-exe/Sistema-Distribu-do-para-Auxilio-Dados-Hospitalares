@@ -1,0 +1,43 @@
+{
+  "execution_id": "endurance_sustained_60s_c50_20261204_045541_861c1b",
+  "timestamp_utc": "2026-12-04T04:55:41.404149+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "endurance",
+  "scenario": "sustained_60s_c50",
+  "concurrency": 50,
+  "planned_ops": 20074,
+  "executed_ops": 20074,
+  "not_executed_ops": 0,
+  "success_ops": 20074,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 60.3767,
+  "throughput_ops_s": 332.48,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 149.0936,
+    "min": 15.5826,
+    "max": 1849.2258,
+    "p50": 103.3976,
+    "p90": 315.0634,
+    "p95": 421.7184,
+    "p99": 711.6394,
+    "p99_9": 1164.4586
+  },
+  "resources": {
+    "cpu_avg_pct": 32.34,
+    "cpu_max_pct": 69.9,
+    "ram_avg_mb": 9461.55,
+    "ram_max_mb": 9841.05
+  },
+  "extra": {
+    "target_duration_s": 60
+  }
+}

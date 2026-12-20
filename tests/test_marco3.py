@@ -28,11 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from server.app import criar_app
 from server.database import buscar_por_paciente, buscar_todos
 from load_balancer.balancer import criar_balanceador, RoundRobinBalancer
-from middleware.config import (
-    KAFKA_BOOTSTRAP_SERVERS,
-    KAFKA_TOPIC,
-    KAFKA_CONSUMER_GROUPS,
-)
+KAFKA_BOOTSTRAP_SERVERS = ""
+KAFKA_TOPIC = ""
+KAFKA_CONSUMER_GROUPS = []
 
 
 

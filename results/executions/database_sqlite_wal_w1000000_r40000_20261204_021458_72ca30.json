@@ -1,0 +1,51 @@
+{
+  "execution_id": "database_sqlite_wal_w1000000_r40000_20261204_021458_72ca30",
+  "timestamp_utc": "2026-12-04T02:14:58.411987+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "database",
+  "scenario": "sqlite_wal_w1000000_r40000",
+  "concurrency": 8,
+  "planned_ops": 1040000,
+  "executed_ops": 1040000,
+  "not_executed_ops": 0,
+  "success_ops": 1040000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 16.8106,
+  "throughput_ops_s": 61865.76,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 11.2209,
+    "min": 0.0317,
+    "max": 44.807,
+    "p50": 1.1754,
+    "p90": 31.5713,
+    "p95": 33.0307,
+    "p99": 34.6817,
+    "p99_9": 39.8735
+  },
+  "resources": {
+    "cpu_avg_pct": 24.32,
+    "cpu_max_pct": 40.9,
+    "ram_avg_mb": 8505.97,
+    "ram_max_mb": 8678.4
+  },
+  "extra": {
+    "write_planned": 1000000,
+    "write_persisted": 1000000,
+    "write_duration_s": 14.952,
+    "write_ops_s": 66880.5,
+    "read_ops": 40000,
+    "read_duration_s": 1.8586,
+    "read_ops_s": 21522.15,
+    "db_size_mb": 278.4,
+    "integrity_exact_match": true
+  }
+}

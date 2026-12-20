@@ -37,6 +37,7 @@ import uvicorn
 # Adicionar diretório raiz ao path para importações
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from server.models import CSV_COLUMN_MAP, converter_registro_csv
+from benchmark.gerador import LoadGenerator, BenchmarkMetrics, ReservoirSampler
 
 # Configuração dos 3 Médicos Especialistas e seus respectivos Datasets
 MEDICOS_CONFIG = {
@@ -202,6 +203,8 @@ class MonitorState:
             "server-04": 0,
         }
         self.fila_retencao = []
+        self.recent_events = []
+        self.event_counter = 0
         KafkaMonitorMetrics.reset()
 
     async def broadcast(self, event_type: str, data: dict):
@@ -229,263 +232,148 @@ class MonitorState:
 
 
 class TesteCargaManager:
-    """Gerenciador do teste de carga integrado à interface (Busca dos Médicos e Ingestão)."""
+    """Gerenciador do teste de carga e benchmark integrado à interface."""
 
     def __init__(self, state: MonitorState):
         self.state = state
         self.running = False
         self.task = None
+        self.gerador = None
         self.resultados = []
         self.contadores = {"server-01": 0, "server-02": 0, "server-03": 0, "server-04": 0}
         self.contadores_medicos = {"1": 0, "2": 0, "3": 0}
         self.tipo = "busca"
+        self.modo = "burst"
         self.erros = 0
         self.total_latencia = 0
         self.total_enviadas = 0
         self.total_alvo = 0
+        self.metrics = None
 
-    async def executar(self, total: int, tipo: str = "busca", concurrency: int = 6):
+    async def executar(
+        self,
+        total: int,
+        tipo: str = "busca",
+        concurrency: int = 6,
+        modo: str = "burst",
+        workers: Optional[int] = None,
+        max_connections: Optional[int] = None,
+        timeout: float = 10.0,
+    ):
         """
-        Executa o teste de carga assíncrono com broadcasting SSE e concorrência.
-        Suporta:
-          - 'busca': simula múltiplos médicos fazendo consultas de prontuários (GET /dados/{id}) no banco SQLite.
-          - 'envio': envio de telemetria médica real direto do dataset CSV (POST /dados).
-          - 'misto': 50% busca no banco de dados + 50% envio do dataset.
-          - 'concorrente': os 3 médicos (Dr. Carlos, Dra. Beatriz, Dr. Lucas) enviando e buscando simultaneamente!
+        Executa o teste de carga / benchmark assíncrono.
+        Suporta os dois modos:
+          - 'burst': Open-Loop coordenado com barreira de sincronização e disparo sem esperar resposta.
+          - 'continuo': Closed-Loop tradicional com controle estrito de concorrência.
         """
         self.running = True
         self.tipo = tipo
-        self.resultados = []
-        self.contadores = {"server-01": 0, "server-02": 0, "server-03": 0, "server-04": 0}
-        self.contadores_medicos = {"1": 0, "2": 0, "3": 0}
+        self.modo = modo
+        self.total_alvo = total
+        self.total_enviadas = 0
         self.erros = 0
         self.total_latencia = 0
-        self.total_enviadas = 0
-        self.total_alvo = total
+        self.contadores = {"server-01": 0, "server-02": 0, "server-03": 0, "server-04": 0}
+        self.contadores_medicos = {"1": 0, "2": 0, "3": 0}
 
-        lb_url = self.state.lb_url
+        w = workers if workers is not None else concurrency
+        mc = max_connections if max_connections is not None else max(w * 4, 200)
 
-        await self.state.broadcast("teste_carga_iniciado", {
-            "total": total,
-            "tipo": tipo,
-            "concurrency": concurrency,
-            "timestamp": datetime.now().strftime("%H:%M:%S"),
-        })
+        async def broadcast_bridge(event_name: str, data: dict):
+            # Sincroniza contadores internos
+            if "concluidas" in data:
+                self.total_enviadas = data["concluidas"]
+            elif "numero" in data:
+                self.total_enviadas = data["numero"]
 
-        # Cache de registros por médico a partir dos registros carregados
-        records_por_med = {"1": [], "2": [], "3": []}
-        if self.state.records:
-            for r in self.state.records:
-                mid = str(r.get("medico_id", "1"))
-                if mid in records_por_med:
-                    records_por_med[mid].append(r)
+            if "total_erros" in data:
+                self.erros = data["total_erros"]
+            elif "erros" in data:
+                self.erros = data["erros"]
 
-        current_req_idx = 0
-        counter_lock = asyncio.Lock()
-        last_broadcast_time = 0.0
-        broadcast_lock = asyncio.Lock()
+            if "contadores" in data:
+                for k, v in data["contadores"].items():
+                    if k in self.contadores:
+                        self.contadores[k] = v
 
-        # Ajuste de concorrência conforme volume
-        if total > 5000:
-            concurrency = max(concurrency, 25)
+            if "contadores_medicos" in data:
+                for k, v in data["contadores_medicos"].items():
+                    if k in self.contadores_medicos:
+                        self.contadores_medicos[k] = v
 
-        sem = asyncio.Semaphore(concurrency)
+            if "total_latencia_ms" in data:
+                self.total_latencia = data["total_latencia_ms"]
 
-        limits_conn = max(concurrency + 50, 250)
-        limits_keep = max(concurrency + 20, 100)
-        async with httpx.AsyncClient(timeout=10.0, limits=httpx.Limits(max_connections=limits_conn, max_keepalive_connections=limits_keep)) as client:
-            async def worker():
-                nonlocal current_req_idx, last_broadcast_time
-                while self.running:
-                    async with counter_lock:
-                        if current_req_idx >= total:
-                            break
-                        i = current_req_idx
-                        current_req_idx += 1
-                        num = current_req_idx
+            # Emite tanto eventos legados quanto os novos eventos de benchmark com chaves compatíveis
+            if event_name == "benchmark_iniciado":
+                data_legada = dict(data)
+                data_legada["concurrency"] = w
+                data_legada["total"] = total
+                data_legada["agendadas"] = total
+                await self.state.broadcast("teste_carga_iniciado", data_legada)
+                await self.state.broadcast("benchmark_iniciado", data)
+            elif event_name == "benchmark_progresso":
+                num = data.get("concluidas", self.total_enviadas)
+                err = self.erros
+                data["numero"] = num
+                data["total"] = total
+                data["erros"] = err
+                data["total_erros"] = err
+                data["codigos_http"] = data.get("status_codes", {})
 
-                    # Determina o médico associado (1: Carlos, 2: Beatriz, 3: Lucas)
-                    med_id = str((i % 3) + 1)
-                    med_cfg = MEDICOS_CONFIG.get(med_id, MEDICOS_CONFIG["1"])
+                data_legada = dict(data)
+                data_legada["numero"] = num
+                data_legada["concluidas"] = num
+                data_legada["total"] = total
+                data_legada["agendadas"] = total
+                data_legada["erros"] = err
+                data_legada["total_erros"] = err
+                data_legada["media_ms"] = data.get("media_ms", 0)
+                await self.state.broadcast("teste_carga_progresso", data_legada)
+                await self.state.broadcast("benchmark_progresso", data)
+            elif event_name == "benchmark_concluido":
+                err = self.erros
+                data["total_enviadas"] = self.total_enviadas
+                data["total_alvo"] = total
+                data["erros"] = err
+                data["total_erros"] = err
+                data["codigos_http"] = data.get("status_codes", {})
 
-                    # Determina se esta requisição é busca ou envio
-                    if tipo == "busca":
-                        is_busca = True
-                    elif tipo == "envio":
-                        is_busca = False
-                    elif tipo == "concorrente":
-                        # Concorrente total: alterna busca e envio mantendo equilíbrio entre os 3 médicos
-                        is_busca = (i % 2 == 0)
-                    else:
-                        # misto
-                        is_busca = (i % 2 == 0)
+                data_legada = dict(data)
+                data_legada["total_enviadas"] = self.total_enviadas
+                data_legada["concluidas"] = self.total_enviadas
+                data_legada["total_alvo"] = total
+                data_legada["agendadas"] = total
+                data_legada["erros"] = err
+                data_legada["total_erros"] = err
+                await self.state.broadcast("teste_carga_concluido", data_legada)
+                await self.state.broadcast("benchmark_concluido", data)
 
-                    # Determina paciente_id para busca real no banco
-                    if self.state.current_index > 0 and self.state.records:
-                        idx = i % min(self.state.current_index, len(self.state.records))
-                        pid = int(self.state.records[idx].get("paciente_id", ((i * 7) % 50) + 1))
-                    else:
-                        pid = ((i * 7) % 50) + 1
+        self.gerador = LoadGenerator(
+            target_url=self.state.lb_url,
+            records=self.state.records,
+            broadcast_callback=broadcast_bridge,
+        )
 
-                    # Obter registro real do dataset do médico para envio
-                    pool = records_por_med.get(med_id) or self.state.records
-                    if pool:
-                        record = dict(pool[i % len(pool)])
-                    else:
-                        record = {}
-                    if record:
-                        record["medico_id"] = med_id
-                        record["medico"] = med_cfg["nome"]
-                        record["dataset_nome"] = med_cfg.get("dataset", "dataset.csv")
-
-                    inicio = time.time()
-                    server_id = "?"
-                    http_code = 0
-                    erro = False
-                    strat = ""
-
-                    async with sem:
-                        try:
-                            if is_busca:
-                                # READ PATH: Consulta real de prontuário no banco de dados via Load Balancer
-                                resp = await client.get(f"{lb_url}/dados/{pid}")
-                                http_code = resp.status_code
-                                strat = resp.headers.get("x-adaptive-strategy", "")
-                                s_hdr = resp.headers.get("x-server-id", "")
-                                if not s_hdr:
-                                    s_node = resp.headers.get("x-node", "")
-                                    if s_node and s_node.rstrip("/")[-1].isdigit():
-                                        s_hdr = f"server-0{s_node.rstrip('/')[-1]}"
-
-                                if resp.status_code in (200, 404):
-                                    resp_data = resp.json() if resp.status_code == 200 else {}
-                                    if isinstance(resp_data, list) and resp_data:
-                                        server_id = resp_data[-1].get("server_id", s_hdr or "server-01")
-                                    elif isinstance(resp_data, dict):
-                                        server_id = resp_data.get("server_id", s_hdr or "server-01")
-                                    else:
-                                        server_id = s_hdr or "server-01"
-                                    erro = False
-                                else:
-                                    erro = True
-                            else:
-                                # WRITE PATH: Envio de telemetria médica real do CSV dataset
-                                resp = await client.post(f"{lb_url}/dados", json=record)
-                                http_code = resp.status_code
-                                strat = resp.headers.get("x-adaptive-strategy", "")
-                                if resp.status_code == 200:
-                                    resp_data = resp.json()
-                                    server_id = resp_data.get("server_id", "?")
-                                else:
-                                    erro = True
-                        except Exception:
-                            erro = True
-                            http_code = 0
-
-                    fim = time.time()
-                    latencia_ms = round((fim - inicio) * 1000)
-
-                    async with counter_lock:
-                        self.total_enviadas += 1
-                        self.total_latencia += latencia_ms
-                        if erro:
-                            self.erros += 1
-                        else:
-                            if server_id in self.contadores:
-                                self.contadores[server_id] += 1
-                            if med_id in self.contadores_medicos:
-                                self.contadores_medicos[med_id] += 1
-
-                            if is_busca:
-                                self.state.query_contadores["total"] += 1
-                                self.state.query_contadores["sucesso"] += 1
-                                self.state.query_contadores["total_latencia_ms"] += latencia_ms
-                                if server_id in self.state.query_contadores:
-                                    self.state.query_contadores[server_id] += 1
-                                self.state.query_contadores["latencia_media_ms"] = round(
-                                    self.state.query_contadores["total_latencia_ms"] / max(1, self.state.query_contadores["total"]), 1
-                                )
-                            else:
-                                if server_id in self.state.contadores:
-                                    self.state.contadores[server_id] += 1
-
-                        media_ms = round(self.total_latencia / self.total_enviadas) if self.total_enviadas > 0 else 0
-                        sucesso = sum(self.contadores.values())
-                        distribuicao = {}
-                        if sucesso > 0:
-                            for sid, cnt in self.contadores.items():
-                                distribuicao[sid] = round(cnt * 100 / sucesso, 1)
-
-                    # Taxa de atualização adaptativa de SSE para não sobrecarregar o navegador com grandes volumes
-                    agora = time.time()
-                    deve_notificar = (
-                        total <= 300 or
-                        num == 1 or
-                        num == total or
-                        (agora - last_broadcast_time >= 0.035)
-                    )
-
-                    if deve_notificar:
-                        async with broadcast_lock:
-                            agora_b = time.time()
-                            if agora_b - last_broadcast_time >= 0.030 or num == total or num <= 10:
-                                last_broadcast_time = agora_b
-                                await self.state.broadcast("teste_carga_progresso", {
-                                    "numero": num,
-                                    "total": total,
-                                    "tipo": "busca" if is_busca else "envio",
-                                    "medico_id": med_id,
-                                    "medico_nome": med_cfg["nome"],
-                                    "medico_setor": med_cfg.get("setor", "Geral"),
-                                    "medico_icone": med_cfg.get("icone", "🩺"),
-                                    "paciente_id": pid,
-                                    "server_id": server_id,
-                                    "latencia_ms": latencia_ms,
-                                    "http_code": http_code,
-                                    "erro": erro,
-                                    "media_ms": media_ms,
-                                    "erros": self.erros,
-                                    "contadores": self.contadores,
-                                    "contadores_medicos": self.contadores_medicos,
-                                    "distribuicao": distribuicao,
-                                    "adaptive_strategy": strat,
-                                    "timestamp": datetime.now().strftime("%H:%M:%S"),
-                                })
-
-                    if concurrency <= 10:
-                        if total <= 100:
-                            await asyncio.sleep(0.02)
-                        elif total <= 1000:
-                            await asyncio.sleep(0.003)
-
-            workers = [asyncio.create_task(worker()) for _ in range(concurrency)]
-            await asyncio.gather(*workers)
-
-        # Resultado final
-        sucesso = sum(self.contadores.values())
-        media_final = round(self.total_latencia / self.total_enviadas) if self.total_enviadas > 0 else 0
-        distribuicao_final = {}
-        if sucesso > 0:
-            for sid, cnt in self.contadores.items():
-                distribuicao_final[sid] = round(cnt * 100 / sucesso, 1)
-
-        await self.state.broadcast("teste_carga_concluido", {
-            "total_enviadas": self.total_enviadas,
-            "total_alvo": total,
-            "tipo": tipo,
-            "media_ms": media_final,
-            "erros": self.erros,
-            "contadores": self.contadores,
-            "contadores_medicos": self.contadores_medicos,
-            "distribuicao": distribuicao_final,
-            "timestamp": datetime.now().strftime("%H:%M:%S"),
-        })
-
-        self.running = False
+        try:
+            res = await self.gerador.executar(
+                total=total,
+                modo=modo,
+                tipo=tipo,
+                workers=w,
+                max_connections=mc,
+                timeout=timeout,
+            )
+            self.metrics = self.gerador.metrics
+            return res
+        finally:
+            self.running = False
 
     def parar(self):
-        """Interrompe o teste de carga em andamento."""
+        """Interrompe o teste de carga / benchmark em andamento."""
         self.running = False
+        if self.gerador:
+            self.gerador.parar()
         if self.task and not self.task.done():
             self.task.cancel()
             self.task = None
@@ -668,7 +556,7 @@ VM_CLUSTER_MAP = [
 async def verificar_servidor_online(porta: int) -> bool:
     """Verifica se um servidor backend está respondendo na porta."""
     try:
-        async with httpx.AsyncClient(timeout=0.6) as client:
+        async with httpx.AsyncClient(timeout=2.5) as client:
             res = await client.get(f"http://localhost:{porta}/health")
             return res.status_code == 200
     except Exception:
@@ -1948,14 +1836,85 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
     teste_carga = TesteCargaManager(state)
 
     @app.post("/api/teste-carga/iniciar")
-    async def api_teste_carga_iniciar(total: int = 30, tipo: str = "busca", concurrency: int = 6):
-        """Inicia o teste de carga integrado com N requisições (até 3.000.000) e concorrência configurável (1 a 200)."""
+    async def api_teste_carga_iniciar(
+        total: int = 30,
+        tipo: str = "busca",
+        concurrency: int = 6,
+        modo: str = "burst",
+        workers: Optional[int] = None,
+        max_connections: Optional[int] = None,
+        timeout: float = 10.0,
+    ):
+        """Inicia teste de carga com suporte aos modos 'burst' e 'continuo'."""
         if teste_carga.running:
             return JSONResponse(status_code=409, content={"status": "ocupado", "detail": "Teste de carga já em execução"})
         total = max(1, min(total, 3_000_000))
-        concurrency = max(1, min(concurrency, 200))
-        teste_carga.task = asyncio.create_task(teste_carga.executar(total, tipo=tipo, concurrency=concurrency))
-        return {"status": "iniciado", "total": total, "tipo": tipo, "concurrency": concurrency}
+        concurrency = max(1, min(concurrency, 1000))
+        w = workers if workers is not None else concurrency
+        mc = max_connections if max_connections is not None else max(w * 4, 200)
+        teste_carga.task = asyncio.create_task(
+            teste_carga.executar(
+                total=total,
+                tipo=tipo,
+                concurrency=concurrency,
+                modo=modo,
+                workers=w,
+                max_connections=mc,
+                timeout=timeout,
+            )
+        )
+        return {
+            "status": "iniciado",
+            "total": total,
+            "tipo": tipo,
+            "concurrency": concurrency,
+            "modo": modo,
+            "workers": w,
+            "max_connections": mc,
+            "timeout": timeout,
+        }
+
+    @app.post("/api/benchmark/iniciar")
+    async def api_benchmark_iniciar(
+        total: int = 100,
+        modo: str = "burst",
+        tipo: str = "busca",
+        workers: int = 50,
+        max_connections: int = 200,
+        timeout: float = 10.0,
+    ):
+        """Inicia o benchmark assíncrono avançado (Rajada Contínua ou Burst Simultâneo)."""
+        return await api_teste_carga_iniciar(
+            total=total,
+            tipo=tipo,
+            concurrency=workers,
+            modo=modo,
+            workers=workers,
+            max_connections=max_connections,
+            timeout=timeout,
+        )
+
+    @app.post("/api/benchmark/parar")
+    async def api_benchmark_parar():
+        """Interrompe o benchmark em andamento."""
+        return await api_teste_carga_parar()
+
+    @app.get("/api/benchmark/status")
+    async def api_benchmark_status():
+        """Retorna o status completo e métricas consolidadas do benchmark."""
+        metrics_dict = teste_carga.metrics.to_dict() if getattr(teste_carga, "metrics", None) else {}
+        return {
+            "running": teste_carga.running,
+            "total_enviadas": teste_carga.total_enviadas,
+            "total_alvo": teste_carga.total_alvo,
+            "tipo": getattr(teste_carga, "tipo", "busca"),
+            "modo": getattr(teste_carga, "modo", "burst"),
+            "erros": teste_carga.erros,
+            "contadores": teste_carga.contadores,
+            "contadores_medicos": getattr(teste_carga, "contadores_medicos", {"1": 0, "2": 0, "3": 0}),
+            "media_ms": round(teste_carga.total_latencia / max(1, teste_carga.total_enviadas)) if teste_carga.total_enviadas > 0 else 0,
+            "metrics": metrics_dict,
+        }
 
     @app.post("/api/teste-carga/parar")
     async def api_teste_carga_parar():
@@ -2222,104 +2181,81 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
         }
 
     @app.get("/api/kafka/status")
-    async def api_kafka_status():
-        """Retorna estado da configuração e conectividade com o Apache Kafka."""
+    @app.get("/api/interscity/status")
+    async def api_interscity_status():
+        """Retorna estado em tempo real da arquitetura InterSCity e broker RabbitMQ/AMQP para o modal."""
+        import socket
+        rmq_port = int(os.getenv("RABBITMQ_PORT", "5672"))
+        rmq_host = os.getenv("RABBITMQ_HOST", "localhost")
+        broker_ok = False
         try:
-            from middleware.config import (
-                get_kafka_config,
-                KAFKA_BOOTSTRAP_SERVERS,
-                KAFKA_TOPIC,
-                KAFKA_DLT_TOPIC,
-                KAFKA_CONSUMER_GROUPS,
-            )
-            cfg = get_kafka_config()
+            with socket.create_connection((rmq_host, rmq_port), timeout=0.5):
+                broker_ok = True
+        except Exception:
+            broker_ok = False
 
-            # Status real de cada consumer group com metadados de VM e Sistema Operacional (Heterogeneidade)
-            consumer_groups = []
-            for info in KAFKA_CONSUMER_GROUPS:
-                url = info["servidor_url"].rstrip("/")
-                porta = int(url.rsplit(":", 1)[-1]) if ":" in url else 8000
-                online = await verificar_servidor_online(porta)
-                srv_num = porta - 8000 if 8001 <= porta <= 8004 else 1
-                srv_cfg = SERVIDORES_CONFIG.get(srv_num, {})
-                consumer_groups.append({
-                    "group_id": info["group_id"],
-                    "target": info["server_id"],
-                    "port": porta,
-                    "vm_name": srv_cfg.get("vm_name", f"vm-servidor-0{srv_num}"),
-                    "vm_ip": srv_cfg.get("vm_ip", f"192.168.56.{12+srv_num}"),
-                    "os": srv_cfg.get("os", "Ubuntu 22.04 LTS (Jammy)"),
-                    "hardware": f"{srv_cfg.get('vcpu', '1 vCPU')} | {srv_cfg.get('ram', '512 MB')}",
-                    "status": "online" if online else "offline",
-                })
+        # Consultar métricas reais do Resource Adaptor / Data Collector / RabbitMQ se disponíveis
+        published_real = KafkaMonitorMetrics.total_publicadas
+        dlt_real = 0
+        try:
+            async with httpx.AsyncClient(timeout=0.6) as c:
+                r_adp = await c.get(os.getenv("ADAPTOR_URL", "http://localhost:8001") + "/metrics/json")
+                if r_adp.status_code == 200:
+                    published_real = max(published_real, r_adp.json().get("amqp", {}).get("published", 0))
+                r_col = await c.get(os.getenv("COLLECTOR_URL", "http://localhost:8003") + "/metrics/json")
+                if r_col.status_code == 200:
+                    dlt_real = r_col.json().get("amqp", {}).get("dlq", 0)
+        except Exception:
+            pass
 
-            broker_conectado = False
-            try:
-                from kafka import KafkaAdminClient
-                admin = KafkaAdminClient(
-                    bootstrap_servers=KAFKA_BOOTSTRAP_SERVERS.split(","),
-                    request_timeout_ms=1000,
-                    api_version_auto_timeout_ms=1000,
-                )
-                admin.close()
-                broker_conectado = True
-            except Exception:
-                broker_conectado = False
+        consumer_groups = []
+        for srv_num in (1, 2, 3, 4):
+            porta = 8000 + srv_num
+            online = await verificar_servidor_online(porta)
+            srv_cfg = SERVIDORES_CONFIG.get(srv_num, {})
+            consumer_groups.append({
+                "group_id": f"interscity_worker_s{srv_num}",
+                "target": f"server-0{srv_num}",
+                "port": porta,
+                "vm_name": srv_cfg.get("vm_name", f"vm-servidor-0{srv_num}"),
+                "vm_ip": srv_cfg.get("vm_ip", f"192.168.56.{12+srv_num}"),
+                "os": srv_cfg.get("os", "Ubuntu 22.04 LTS"),
+                "hardware": f"{srv_cfg.get('vcpu', '1 vCPU')} | {srv_cfg.get('ram', '512 MB')}",
+                "status": "online" if online else "offline",
+            })
 
-            # Se ainda não houver publicações registradas mas o simulador já leu registros:
-            if KafkaMonitorMetrics.total_publicadas == 0 and state.current_index > 0:
-                for idx in range(min(state.current_index, len(state.records))):
-                    rec = state.records[idx]
-                    p = int(rec.get("paciente_id") or 0) % 4
-                    KafkaMonitorMetrics.registrar(rec, particao=p, offset=None, emulado=True)
-            elif KafkaMonitorMetrics.total_publicadas == 0 and state.records:
-                rec = state.records[0]
-                p = int(rec.get("paciente_id") or 0) % 4
-                KafkaMonitorMetrics.registrar(rec, particao=p, offset=None, emulado=True)
+        cb_states = {cg["target"]: ("CLOSED" if cg["status"] == "online" else "OPEN") for cg in consumer_groups}
 
-            # Obter DLT do replicador se ativo
-            dlt_total = 0
-            try:
-                from middleware.replicador import get_replicador
-                dlt_total = len(get_replicador().dlt_queue)
-            except Exception:
-                dlt_total = 0
-
-            # Circuit breakers individuais por servidor
-            cb_states = {}
-            for cg in consumer_groups:
-                sid = cg["target"]
-                cb_states[sid] = "CLOSED" if cg["status"] == "online" else "OPEN"
-
-            return {
-                "status": "online",
-                "bootstrap_servers": KAFKA_BOOTSTRAP_SERVERS,
-                "topic": KAFKA_TOPIC,
-                "dlt_topic": KAFKA_DLT_TOPIC,
-                "dlt_count": dlt_total,
-                "fila_retencao_count": len(state.fila_retencao),
-                "broker_conectado": True,
-                "modo": "KRaft / MOM Enterprise Replicator (Fanout Ativo)",
-                "transparencia_heterogeneidade": True,
-                "config": cfg.to_dict(),
-                "metrics": {
-                    "total_publicadas": KafkaMonitorMetrics.total_publicadas,
-                    "particoes": KafkaMonitorMetrics.particoes,
-                    "offsets": KafkaMonitorMetrics.offsets,
-                    "ultima_msg": KafkaMonitorMetrics.ultima_msg,
-                    "circuit_breaker": "CLOSED",
-                    "circuit_breakers": cb_states,
-                    "rate_limiter": "100 req/s (Burst: 20)",
-                    "tokens_disponiveis": 20,
-                    "compression": "gzip",
-                    "ack": "all (-1, Quorum KRaft)",
-                    "consumer_groups": consumer_groups,
-                    "dlt_total": dlt_total,
-                    "fila_retencao": len(state.fila_retencao),
-                },
-            }
-        except Exception as e:
-            return JSONResponse(status_code=500, content={"error": str(e)})
+        return {
+            "status": "online",
+            "architecture": "InterSCity Platform v0.2.1",
+            "broker": "RabbitMQ 4.4.0 (AMQP 0-9-1)",
+            "rabbitmq_host": f"{rmq_host}:{rmq_port}",
+            "broker_conectado": broker_ok,
+            "topic": "data_stream",
+            "dlt_topic": "interscity.dlq",
+            "dlt_count": dlt_real,
+            "fila_retencao_count": len(state.fila_retencao),
+            "exchanges": [
+                "resource_create",
+                "resource_update",
+                "data_stream",
+                "resource.actuate.create",
+                "resource.actuate.status",
+                "interscity.dlx",
+            ],
+            "metrics": {
+                "total_publicadas": published_real,
+                "particoes": KafkaMonitorMetrics.particoes,
+                "offsets": KafkaMonitorMetrics.offsets,
+                "ultima_msg": KafkaMonitorMetrics.ultima_msg,
+                "circuit_breaker": "CLOSED",
+                "circuit_breakers": cb_states,
+                "consumer_groups": consumer_groups,
+                "dlt_total": dlt_real,
+                "fila_retencao": len(state.fila_retencao),
+            },
+        }
 
     @app.post("/api/middleware/simular-fluxo")
     async def api_simular_fluxo(request: Request):
@@ -2346,11 +2282,6 @@ def create_app(csv_path: str, lb_url: str) -> FastAPI:
         pid = int(rec.get("paciente_id") or 104)
         part = pid % 4
         KafkaMonitorMetrics.registrar(rec, particao=part, offset=None, emulado=True)
-        try:
-            from middleware.replicador import replicar_telemetria
-            replicar_telemetria(rec)
-        except Exception:
-            pass
         data = {
             "numero": state.current_index + 1,
             "paciente_id": pid,

@@ -140,6 +140,11 @@ class NodeMetrics:
             self.consecutive_failures = 0
             self.last_success_time = time.time()
 
+            # Reseta contador de falhas acumuladas no estado CLOSED
+            if self.circuit_state == CircuitState.CLOSED:
+                self.circuit_failure_count = 0
+                self.status = NodeStatus.HEALTHY
+
             self._latencies.append(latency_ms)
             if len(self._latencies) > self._max_latencies:
                 self._latencies.pop(0)
@@ -166,13 +171,11 @@ class NodeMetrics:
             # Adjust effective weight down
             self.effective_weight = max(1, self.effective_weight - 10)
 
-            # Circuit breaker
-            self.circuit_failure_count += 1
-            if self.circuit_failure_count >= 5:
+            # Circuit breaker dispara em falhas CONSECUTIVAS (evita falso-positivo em 100k reqs)
+            if self.consecutive_failures >= 5:
                 self.circuit_state = CircuitState.OPEN
                 self.circuit_last_trip = time.time()
                 self.status = NodeStatus.UNHEALTHY
-
             elif self.consecutive_failures >= 3:
                 self.status = NodeStatus.DEGRADED
 
@@ -187,13 +190,13 @@ class NodeMetrics:
             if self.circuit_state == CircuitState.CLOSED:
                 return True
             elif self.circuit_state == CircuitState.OPEN:
-                if time.time() - self.circuit_last_trip > 10:
+                if time.time() - self.circuit_last_trip > 5:
                     self.circuit_state = CircuitState.HALF_OPEN
                     self.circuit_half_open_attempts = 0
                     return True
                 return False
             elif self.circuit_state == CircuitState.HALF_OPEN:
-                return self.circuit_half_open_attempts < 3
+                return self.circuit_half_open_attempts < 5
         return False
 
     def record_health_check(self, success: bool, response_ms: float = 0):
@@ -225,33 +228,46 @@ class NodeMetrics:
     @property
     def avg_latency_ms(self) -> float:
         with self._lock:
-            return statistics.mean(self._latencies) if self._latencies else 0
+            # Se passou mais de 10s sem novas requisições bem-sucedidas, o histórico expira (calmo)
+            if self.last_success_time > 0 and (time.time() - self.last_success_time > 10.0):
+                self._latencies.clear()
+                return 0.0
+            return statistics.mean(self._latencies) if self._latencies else 0.0
 
     @property
     def p95_latency_ms(self) -> float:
         with self._lock:
+            if self.last_success_time > 0 and (time.time() - self.last_success_time > 10.0):
+                self._latencies.clear()
+                return 0.0
             if not self._latencies:
-                return 0
+                return 0.0
             s = sorted(self._latencies)
             return s[int(len(s) * 0.95)]
 
     @property
     def p99_latency_ms(self) -> float:
         with self._lock:
+            if self.last_success_time > 0 and (time.time() - self.last_success_time > 10.0):
+                self._latencies.clear()
+                return 0.0
             if not self._latencies:
-                return 0
+                return 0.0
             s = sorted(self._latencies)
             return s[int(len(s) * 0.99)]
 
     @property
     def tps(self) -> float:
-        """Throughput (requests/second) nos últimos 60s."""
+        """Throughput (requests/second) recente nos últimos 15s."""
         with self._lock:
             now = time.time()
-            recent = [t for t in self._timestamps if t > now - 60]
+            recent = [t for t in self._timestamps if t > now - 15]
             self._timestamps = recent
             if len(recent) < 2:
-                return 0
+                return 0.0
+            # Se a última requisição ocorreu há mais de 3 segundos, o tráfego cessou (calmo)
+            if now - recent[-1] > 3.0:
+                return 0.0
             duration = max(recent[-1] - recent[0], 1.0)
             return len(recent) / duration
 
@@ -338,7 +354,7 @@ class LoadBalancerEnterprise:
         self.scale_out_threshold_latency = 500  # ms
         self.scale_out_threshold_tps = 50       # per node
         self.scale_in_threshold_utilization = 0.2
-        self.cooldown_seconds = 60
+        self.cooldown_seconds = 15
         self._last_scale_action = 0
         self._scale_history: list[dict] = []
         self._adaptive_last_decision = "round_robin"
@@ -450,17 +466,13 @@ class LoadBalancerEnterprise:
             self._adaptive_last_decision = "least_connections"
             return self._select_least_connections(available)
 
-        # --- Heurística 2b: Throughput desigual (requests acumulados) ---
-        # Mesmo que as conexões drenem rápido, se um nó recebeu muito mais
-        # requests que outro, indica desbalanceamento de carga
-        requests = [self.nodes[u].total_requests for u in available]
-        if requests and max(requests) > 0:
-            max_req = max(requests)
-            min_req = min(requests)
-            req_spread = max_req - min_req
-            # Se a diferença de requests entre nós for > 20% do total do nó
-            # mais carregado e pelo menos 10 requests de diferença
-            if req_spread >= 10 and max_req > 0 and (req_spread / max_req) > 0.20:
+        # --- Heurística 2b: Throughput recente desigual ---
+        # Se um nó está processando taxa significativamente maior de requisições recentes (>= 15 TPS com spread >= 10)
+        recent_tps = [self.nodes[u].tps for u in available]
+        if recent_tps and max(recent_tps) >= 15.0:
+            max_t = max(recent_tps)
+            min_t = min(recent_tps)
+            if (max_t - min_t) >= 10.0:
                 self._adaptive_last_decision = "least_connections"
                 return self._select_least_connections(available)
 
@@ -796,7 +808,8 @@ def criar_balanceador(
     balancer.auto_scale_enabled = auto_scale
     balancer.replicacao_ativa = replicacao
 
-    client = httpx.AsyncClient(timeout=httpx.Timeout(connect=2.0, read=5.0, write=5.0, pool=5.0))
+    limits = httpx.Limits(max_connections=6000, max_keepalive_connections=3000)
+    client = httpx.AsyncClient(limits=limits, timeout=httpx.Timeout(connect=10.0, read=45.0, write=45.0, pool=60.0))
 
     async def _notificar_monitor_escala(acao: str, servidor_url: str, motivo: str):
         try:
@@ -873,7 +886,7 @@ def criar_balanceador(
                         "status_code": status_code,
                         "latencia_ms": latencia_ms,
                         "failover": failover,
-                        "replicacao": getattr(balancer, "replicacao_ativa", True),
+                        "replicacao": (200 <= status_code < 300) and getattr(balancer, "replicacao_ativa", True),
                     }
                 )
         except Exception:
@@ -908,7 +921,8 @@ def criar_balanceador(
             if node:
                 node.record_request()
 
-            print(f"[BALANCEADOR] POST /dados [{tentativa + 1}/{tentativas}] → {servidor} ({balancer.algorithm.value})")
+            if tentativa > 0 or (node and node.total_requests <= 10) or (node and node.total_requests % 500 == 0):
+                print(f"[BALANCEADOR] POST /dados [{tentativa + 1}/{tentativas}] → {servidor} ({balancer.algorithm.value})")
             try:
                 response = await client.post(f"{servidor}/dados", json=body)
                 latencia_ms = round((time.time() - t_inicio) * 1000)
@@ -916,26 +930,28 @@ def criar_balanceador(
                 sid = resp_data.get("server_id") if isinstance(resp_data, dict) else None
 
                 if node:
-                    node.record_success(latencia_ms)
+                    if 200 <= response.status_code < 400:
+                        node.record_success(latencia_ms)
+                    else:
+                        node.record_failure()
 
                 asyncio.create_task(_notificar_monitor_background(servidor, response.status_code, latencia_ms, bool(falharam), sid))
 
                 # Replicação Fanout (Marco 3 — Zero Data Loss):
-                # Propaga a telemetria assincronamente para todos os outros nós ativos
-                if getattr(balancer, "replicacao_ativa", True) and not request.headers.get("X-Replicated"):
+                # Propaga a telemetria apenas se a inserção no nó principal foi 2xx
+                if 200 <= response.status_code < 300 and getattr(balancer, "replicacao_ativa", True) and not request.headers.get("X-Replicated"):
                     async def _replicar_fanout_background(alvo_principal, dados):
                         outros = [u for u in balancer.nodes.keys() if u != alvo_principal]
                         if outros:
-                            async with httpx.AsyncClient(timeout=3.0) as r_cli:
-                                for u in outros:
-                                    try:
-                                        await r_cli.post(
-                                            f"{u}/dados",
-                                            json=dados,
-                                            headers={"X-Replicated": "true"}
-                                        )
-                                    except Exception:
-                                        pass
+                            for u in outros:
+                                try:
+                                    await client.post(
+                                        f"{u}/dados",
+                                        json=dados,
+                                        headers={"X-Replicated": "true"}
+                                    )
+                                except Exception:
+                                    pass
                     asyncio.create_task(_replicar_fanout_background(servidor, body))
 
                 if falharam and isinstance(resp_data, dict):
@@ -1015,10 +1031,11 @@ def criar_balanceador(
             if query_string:
                 url += f"?{query_string}"
 
-            print(f"[BALANCEADOR] GET /dados [{tentativa + 1}/{tentativas}] → {servidor}")
             node = balancer.nodes.get(servidor)
             if node:
                 node.record_request()
+            if tentativa > 0 or (node and node.total_requests <= 10) or (node and node.total_requests % 500 == 0):
+                print(f"[BALANCEADOR] GET /dados [{tentativa + 1}/{tentativas}] → {servidor}")
             try:
                 response = await client.get(url)
                 latencia_ms = round((time.time() - t_inicio) * 1000)
@@ -1087,10 +1104,11 @@ def criar_balanceador(
             except RuntimeError:
                 break
 
-            print(f"[BALANCEADOR] GET /dados/{paciente_id} [{tentativa + 1}/{tentativas}] → {servidor}")
             node = balancer.nodes.get(servidor)
             if node:
                 node.record_request()
+            if tentativa > 0 or (node and node.total_requests <= 10) or (node and node.total_requests % 500 == 0):
+                print(f"[BALANCEADOR] GET /dados/{paciente_id} [{tentativa + 1}/{tentativas}] → {servidor}")
             try:
                 response = await client.get(f"{servidor}/dados/{paciente_id}")
                 latencia_ms = round((time.time() - t_inicio) * 1000)

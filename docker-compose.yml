@@ -1,214 +1,299 @@
 # docker-compose.yml
 # ==============================================================================
-# Ambiente Distribuído Enterprise em Contêineres Isolados como VMs Reais
+# Plataforma InterSCity Hospitalar — Infraestrutura Completa de Microsserviços
+# Substitui integralmente a arquitetura anterior baseada em Apache Kafka.
 # Sub-rede Privada Hospitalar: 192.168.56.0/24
 # ==============================================================================
 
 services:
-  # ── Apache Kafka (Middleware MOM Enterprise - 192.168.56.11) ───────────────
-  kafka:
-    image: apache/kafka:latest
-    container_name: kafka-middleware
-    hostname: vm-middleware
-    ports:
-      - "9092:9092"
-      - "9094:9094"
+  # ── PostgreSQL 16 (Resource Cataloguer / Actuator) ──────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: interscity-postgres
     environment:
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://192.168.56.11:9092,EXTERNAL://localhost:9094
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_NUM_PARTITIONS: 4
+      POSTGRES_USER: interscity
+      POSTGRES_PASSWORD: interscity
+      POSTGRES_DB: interscity_catalog
     volumes:
-      - kafka_data:/var/lib/kafka/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U interscity -d interscity_catalog"]
       interval: 10s
-      timeout: 10s
+      timeout: 5s
       retries: 5
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
+      rede_interscity:
+        ipv4_address: 192.168.56.21
+
+  # ── MongoDB 7 (Data Collector - Séries Temporais) ───────────────────────────
+  mongo:
+    image: mongo:7
+    container_name: interscity-mongo
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      rede_interscity:
+        ipv4_address: 192.168.56.22
+
+  # ── Broker RabbitMQ (AMQP 0-9-1 + Management + Prometheus) ──────────────────
+  rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    container_name: interscity-rabbitmq
+    hostname: vm-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+      - "15692:15692"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      rede_interscity:
         ipv4_address: 192.168.56.11
 
-  # ── Servidor 1 (VM: vm-servidor-01 - 192.168.56.13) ─────────────────────────
-  server1:
+  # ── Resource Cataloguer (:8002) ─────────────────────────────────────────────
+  resource-cataloguer:
     build: .
-    container_name: server-01
-    hostname: vm-servidor-01
-    command: >
-      python server/app.py
-        --port 8001
-        --server-id server-01
-        --db-path databases/server1.db
-        --vm-name vm-servidor-01
-        --vm-ip 192.168.56.13
-    ports:
-      - "8001:8001"
-    volumes:
-      - ./databases:/app/databases
-    healthcheck:
-      test: ["CMD", "python", "-c", "import requests; r=requests.get('http://localhost:8001/health'); exit(0 if r.status_code==200 else 1)"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-    networks:
-      rede_hospitalar:
-        ipv4_address: 192.168.56.13
-
-  # ── Servidor 2 (VM: vm-servidor-02 - 192.168.56.14) ─────────────────────────
-  server2:
-    build: .
-    container_name: server-02
-    hostname: vm-servidor-02
-    command: >
-      python server/app.py
-        --port 8002
-        --server-id server-02
-        --db-path databases/server2.db
-        --vm-name vm-servidor-02
-        --vm-ip 192.168.56.14
+    container_name: interscity-resource-cataloguer
+    hostname: vm-cataloguer
+    command: python -m interscity.services.resource_cataloguer --port 8002 --db-path /app/databases/interscity/catalog.db
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+      CATALOG_DB_PATH: /app/databases/interscity/catalog.db
     ports:
       - "8002:8002"
     volumes:
       - ./databases:/app/databases
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; r=requests.get('http://localhost:8002/health'); exit(0 if r.status_code==200 else 1)"]
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8002/health'); exit(0 if r.status_code==200 else 1)"]
       interval: 15s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
-        ipv4_address: 192.168.56.14
+      rede_interscity:
+        ipv4_address: 192.168.56.13
 
-  # ── Servidor 3 (VM: vm-servidor-03 - 192.168.56.15) ─────────────────────────
-  server3:
+  # ── Data Collector (:8003) ──────────────────────────────────────────────────
+  data-collector:
     build: .
-    container_name: server-03
-    hostname: vm-servidor-03
-    command: >
-      python server/app.py
-        --port 8003
-        --server-id server-03
-        --db-path databases/server3.db
-        --vm-name vm-servidor-03
-        --vm-ip 192.168.56.15
+    container_name: interscity-data-collector
+    hostname: vm-collector
+    command: python -m interscity.services.data_collector --port 8003 --db-path /app/databases/interscity/collector.db
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+      COLLECTOR_DB_PATH: /app/databases/interscity/collector.db
+      MONGO_URI: mongodb://192.168.56.22:27017/interscity_collector
     ports:
       - "8003:8003"
     volumes:
       - ./databases:/app/databases
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; r=requests.get('http://localhost:8003/health'); exit(0 if r.status_code==200 else 1)"]
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8003/health'); exit(0 if r.status_code==200 else 1)"]
       interval: 15s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
+      rede_interscity:
+        ipv4_address: 192.168.56.14
+
+  # ── Resource Adaptor (:8001) ────────────────────────────────────────────────
+  resource-adaptor:
+    build: .
+    container_name: interscity-resource-adaptor
+    hostname: vm-adaptor
+    command: python -m interscity.services.resource_adaptor --port 8001 --catalog-url http://192.168.56.13:8002
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+      CATALOG_URL: http://192.168.56.13:8002
+    ports:
+      - "8001:8001"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      resource-cataloguer:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8001/health'); exit(0 if r.status_code==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      rede_interscity:
         ipv4_address: 192.168.56.15
 
-  # ── Servidor 4 (VM: vm-servidor-04 Reserva - 192.168.56.16) ─────────────────
-  server4:
+  # ── Resource Discoverer (:8004) ─────────────────────────────────────────────
+  resource-discoverer:
     build: .
-    container_name: server-04
-    hostname: vm-servidor-04
-    command: >
-      python server/app.py
-        --port 8004
-        --server-id server-04
-        --db-path databases/server4.db
-        --vm-name vm-servidor-04
-        --vm-ip 192.168.56.16
+    container_name: interscity-resource-discoverer
+    hostname: vm-discoverer
+    command: python -m interscity.services.resource_discoverer --port 8004 --catalog-url http://192.168.56.13:8002 --collector-url http://192.168.56.14:8003
+    environment:
+      CATALOG_URL: http://192.168.56.13:8002
+      COLLECTOR_URL: http://192.168.56.14:8003
     ports:
       - "8004:8004"
-    volumes:
-      - ./databases:/app/databases
+    depends_on:
+      resource-cataloguer:
+        condition: service_healthy
+      data-collector:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; r=requests.get('http://localhost:8004/health'); exit(0 if r.status_code==200 else 1)"]
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8004/health'); exit(0 if r.status_code==200 else 1)"]
       interval: 15s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
+      rede_interscity:
         ipv4_address: 192.168.56.16
 
-  # ── Balanceador de Carga Enterprise (VM: vm-balanceador - 192.168.56.12) ───
-  balanceador:
+  # ── Actuator Controller (:8005) ─────────────────────────────────────────────
+  actuator-controller:
     build: .
-    container_name: balanceador
-    hostname: vm-balanceador
-    command: >
-      python load_balancer/balancer.py
-        --port 8000
-        --servidores http://192.168.56.13:8001,http://192.168.56.14:8002,http://192.168.56.15:8003
-        --servidores-reserva http://192.168.56.16:8004
-        --algorithm round_robin
-        --auto-scale
+    container_name: interscity-actuator-controller
+    hostname: vm-actuator
+    command: python -m interscity.services.actuator_controller --port 8005 --db-path /app/databases/interscity/actuator.db
+    environment:
+      RABBITMQ_HOST: 192.168.56.11
+      ACTUATOR_DB_PATH: /app/databases/interscity/actuator.db
+    ports:
+      - "8005:8005"
+    volumes:
+      - ./databases:/app/databases
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8005/health'); exit(0 if r.status_code==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      rede_interscity:
+        ipv4_address: 192.168.56.17
+
+  # ── API Gateway (:8000) ─────────────────────────────────────────────────────
+  api-gateway:
+    build: .
+    container_name: interscity-api-gateway
+    hostname: vm-gateway
+    command: python -m interscity.services.api_gateway --port 8000 --workers 4
+    environment:
+      ADAPTOR_BACKENDS: http://192.168.56.15:8001
+      CATALOG_URL: http://192.168.56.13:8002
+      COLLECTOR_BACKENDS: http://192.168.56.14:8003
+      DISCOVERER_URL: http://192.168.56.16:8004
+      ACTUATOR_URL: http://192.168.56.17:8005
     ports:
       - "8000:8000"
     depends_on:
-      - server1
-      - server2
-      - server3
-      - server4
+      resource-adaptor:
+        condition: service_healthy
+      resource-cataloguer:
+        condition: service_healthy
+      data-collector:
+        condition: service_healthy
+      resource-discoverer:
+        condition: service_healthy
+      actuator-controller:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8000/health'); exit(0 if r.status_code==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
+      rede_interscity:
         ipv4_address: 192.168.56.12
 
-  # ── Consumidor Kafka Enterprise (192.168.56.18) ─────────────────────────────
-  consumidor:
-    build: .
-    container_name: consumidor-kafka
-    hostname: vm-consumidor
-    command: >
-      python -m middleware.consumidor
-        --multi
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: 192.168.56.11:9092
-      LOAD_BALANCER_URL: http://192.168.56.12:8000
+  # ── NGINX Reverse Proxy / API Gateway de Alta Vazão (:8080) ─────────────────
+  nginx-gateway:
+    image: nginx:1.27-alpine
+    container_name: interscity-nginx-gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      kafka:
-        condition: service_healthy
-      balanceador:
-        condition: service_started
+      - resource-adaptor
+      - resource-cataloguer
+      - data-collector
+      - resource-discoverer
+      - actuator-controller
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
-        ipv4_address: 192.168.56.18
+      rede_interscity:
+        ipv4_address: 192.168.56.23
 
-  # ── Produtor Kafka Enterprise (VM: vm-cliente - 192.168.56.10) ──────────────
-  # Usar com: docker-compose --profile envio up
-  produtor:
-    build: .
-    container_name: produtor-kafka
-    hostname: vm-cliente
-    command: >
-      python -m middleware.produtor
-        --intervalo 0.5
-        --limite 20
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: 192.168.56.11:9092
-    depends_on:
-      kafka:
-        condition: service_healthy
-    profiles:
-      - envio
+  # ── Prometheus (Coleta de Métricas) ─────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: interscity-prometheus
+    volumes:
+      - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus_alerts.yml:/etc/prometheus/prometheus_alerts.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
     networks:
-      rede_hospitalar:
-        ipv4_address: 192.168.56.10
+      rede_interscity:
+        ipv4_address: 192.168.56.19
+
+  # ── Grafana (Dashboards de Observabilidade) ─────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: interscity-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      rede_interscity:
+        ipv4_address: 192.168.56.20
 
 volumes:
-  kafka_data:
+  rabbitmq_data:
+  postgres_data:
+  mongo_data:
+  prometheus_data:
+  grafana_data:
 
 networks:
-  rede_hospitalar:
+  rede_interscity:
     driver: bridge
     ipam:
-      driver: default
       config:
         - subnet: 192.168.56.0/24
           gateway: 192.168.56.1

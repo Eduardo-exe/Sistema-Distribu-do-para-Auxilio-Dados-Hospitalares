@@ -1,0 +1,44 @@
+{
+  "execution_id": "concurrency_vu_500_20261204_043850_b8ba94",
+  "timestamp_utc": "2026-12-04T04:38:50.527616+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "concurrency",
+  "scenario": "vu_500",
+  "concurrency": 500,
+  "planned_ops": 5000,
+  "executed_ops": 5000,
+  "not_executed_ops": 0,
+  "success_ops": 5000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 20.8029,
+  "throughput_ops_s": 240.35,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 1773.7785,
+    "min": 5.5805,
+    "max": 15271.5624,
+    "p50": 1040.6096,
+    "p90": 4361.915,
+    "p95": 5723.6319,
+    "p99": 9244.3755,
+    "p99_9": 12655.4882
+  },
+  "resources": {
+    "cpu_avg_pct": 34.6,
+    "cpu_max_pct": 48.2,
+    "ram_avg_mb": 9237.34,
+    "ram_max_mb": 9322.62
+  },
+  "extra": {
+    "mode": "post_stream",
+    "timeouts": 0
+  }
+}

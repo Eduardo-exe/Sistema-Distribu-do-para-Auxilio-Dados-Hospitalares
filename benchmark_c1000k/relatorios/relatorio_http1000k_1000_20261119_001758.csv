@@ -1,0 +1,18 @@
+Parametro,Valor
+Teste ID,11ac8335-8fe0-49e3-8233-27308c0099de
+Modo,http1000k
+Meta Total,1000
+Agentes Ativos,2
+Conexoes Estabelecidas Total,1000
+Conexoes Perdidas Total,0
+Requisicoes Enviadas Total,1000
+Requisicoes Concluidas Total,1000
+Requisicoes Sucesso Total,1000
+Requisicoes Erro Total,0
+Throughput (RPS),1000000.0
+Dispersao Temporal (ms),123.0
+Latencia P50 (ms),11.0
+Latencia P90 (ms),15.0
+Latencia P95 (ms),15.0
+Latencia P99 (ms),15.0
+Latencia Max (ms),15.0

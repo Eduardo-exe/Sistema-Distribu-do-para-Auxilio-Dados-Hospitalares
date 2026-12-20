@@ -1,0 +1,56 @@
+{
+  "execution_id": "rabbitmq_progressive_v250000_c4_p500_b256_20261204_022526_b8808e",
+  "timestamp_utc": "2026-12-04T02:25:26.809846+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "rabbitmq",
+  "scenario": "progressive_v250000_c4_p500_b256",
+  "concurrency": 8,
+  "planned_ops": 250000,
+  "executed_ops": 250000,
+  "not_executed_ops": 0,
+  "success_ops": 250000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 52.0939,
+  "throughput_ops_s": 4799.02,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 2.7014,
+    "min": 1.912,
+    "max": 7.7843,
+    "p50": 2.7021,
+    "p90": 3.0182,
+    "p95": 3.1409,
+    "p99": 3.4999,
+    "p99_9": 4.5324
+  },
+  "resources": {
+    "cpu_avg_pct": 25.69,
+    "cpu_max_pct": 48.2,
+    "ram_avg_mb": 9915.58,
+    "ram_max_mb": 10130.21
+  },
+  "extra": {
+    "volume": 250000,
+    "consumers": 4,
+    "publishers": 4,
+    "prefetch": 500,
+    "payload_bytes": 191,
+    "published_accepted": 250000,
+    "published_failed": 0,
+    "consumed_count": 250000,
+    "acked_count": 250000,
+    "redelivered_count": 0,
+    "lost_count": 0,
+    "publish_duration_s": 52.0939,
+    "publish_throughput_mps": 4799.02,
+    "consume_throughput_mps": 4799.02
+  }
+}

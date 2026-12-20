@@ -16,6 +16,7 @@ htmlcov/
 
 # Bancos de dados gerados em runtime
 databases/*.db
+databases/**/*.db
 databases/*.db-shm
 databases/*.db-wal
 databases/backup_formatacao/
@@ -45,3 +46,4 @@ data/*.csv.tmp
 # Binários locais (túnel Cloudflare)
 bin/
 
+.backups/

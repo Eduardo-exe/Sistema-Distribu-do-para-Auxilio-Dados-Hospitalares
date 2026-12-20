@@ -1,0 +1,44 @@
+{
+  "execution_id": "api_diag_resources_crud_20261204_031246_6b6815",
+  "timestamp_utc": "2026-12-04T03:12:46.661547+00:00",
+  "git_commit": "d785d41",
+  "interscity_version": "v0.2.1",
+  "rabbitmq_version": "4.4.0",
+  "python_version": "3.14.10",
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_total_gb": 15.55
+  },
+  "category": "api",
+  "scenario": "diag_resources_crud",
+  "concurrency": 100,
+  "planned_ops": 5000,
+  "executed_ops": 5000,
+  "not_executed_ops": 0,
+  "success_ops": 5000,
+  "failed_ops": 0,
+  "balance_valid": true,
+  "duration_s": 22.9342,
+  "throughput_ops_s": 218.01,
+  "error_rate_pct": 0.0,
+  "latency_ms": {
+    "avg": 416.337,
+    "min": 19.0882,
+    "max": 4164.143,
+    "p50": 229.7828,
+    "p90": 1055.435,
+    "p95": 1382.481,
+    "p99": 2281.0367,
+    "p99_9": 3304.8305
+  },
+  "resources": {
+    "cpu_avg_pct": 23.67,
+    "cpu_max_pct": 32.6,
+    "ram_avg_mb": 8799.56,
+    "ram_max_mb": 8820.5
+  },
+  "extra": {
+    "mode": "resources_crud",
+    "timeouts": 0
+  }
+}

@@ -33,6 +33,7 @@ MODO_TUNEL=true
 MODO_CLIENTE=false
 INTERVALO_CLIENTE=1.5
 LIMITE_CLIENTE=0
+NUM_AGENTES_C1000K=2
 
 for arg in "$@"; do
     if [[ "$arg" == "--no-middleware" ]] || [[ "$arg" == "--sem-middleware" ]]; then
@@ -52,6 +53,12 @@ for arg in "$@"; do
     fi
     if [[ "$arg" =~ ^--limite=([0-9]+)$ ]]; then
         LIMITE_CLIENTE="${BASH_REMATCH[1]}"
+    fi
+    if [[ "$arg" =~ ^--agentes=([0-9]+)$ ]]; then
+        NUM_AGENTES_C1000K="${BASH_REMATCH[1]}"
+    fi
+    if [[ "$arg" == "--sem-agentes" ]] || [[ "$arg" == "--no-agentes" ]]; then
+        NUM_AGENTES_C1000K=0
     fi
 done
 
@@ -85,8 +92,9 @@ echo "------------------------------------------------------------"
 
 # Liberar portas caso instâncias antigas ainda estejam ativas
 echo "Verificando e liberando portas do sistema..."
-fuser -k -9 5000/tcp 8000/tcp 8001/tcp 8002/tcp 8003/tcp 8004/tcp 9094/tcp 2>/dev/null || true
+fuser -k -9 5000/tcp 8000/tcp 8001/tcp 8002/tcp 8003/tcp 8004/tcp 8900/tcp 9094/tcp 2>/dev/null || true
 pkill -f "cloudflared" 2>/dev/null || true
+pkill -f "benchmark_c1000k" 2>/dev/null || true
 rm -f "$DIR/logs/tunel.log"
 sleep 1
 
@@ -106,7 +114,8 @@ cleanup() {
             kill "$pid" 2>/dev/null || true
         fi
     done
-    fuser -k -9 5000/tcp 8000/tcp 8001/tcp 8002/tcp 8003/tcp 8004/tcp 9094/tcp 2>/dev/null || true
+    fuser -k -9 5000/tcp 8000/tcp 8001/tcp 8002/tcp 8003/tcp 8004/tcp 8900/tcp 9094/tcp 2>/dev/null || true
+    pkill -f "benchmark_c1000k" 2>/dev/null || true
     docker stop kafka-sd 2>/dev/null || true
     pkill -f "cloudflared" 2>/dev/null || true
     wait 2>/dev/null || true
@@ -118,26 +127,26 @@ cleanup() {
 trap cleanup INT TERM
 
 # ── Iniciar Servidores Backend (VMs Reais Heterogêneas) ─────────────
-echo "[1/6] Iniciando Servidor 01 (VM: vm-servidor-01 @ 192.168.56.13:8001 | Ubuntu 22.04 LTS)..."
+echo "[1/8] Iniciando Servidor 01 (VM: vm-servidor-01 @ 192.168.56.13:8001 | Ubuntu 22.04 LTS)..."
 "$PYTHON" server/app.py --port 8001 --server-id server-01 --db-path databases/server1.db --vm-name vm-servidor-01 --vm-ip 192.168.56.13 --vm-os "Ubuntu 22.04 LTS (Jammy)" > logs/server1.log 2>&1 &
 PIDS+=($!)
 
-echo "[2/6] Iniciando Servidor 02 (VM: vm-servidor-02 @ 192.168.56.14:8002 | Debian 12 Bookworm)..."
+echo "[2/8] Iniciando Servidor 02 (VM: vm-servidor-02 @ 192.168.56.14:8002 | Debian 12 Bookworm)..."
 "$PYTHON" server/app.py --port 8002 --server-id server-02 --db-path databases/server2.db --vm-name vm-servidor-02 --vm-ip 192.168.56.14 --vm-os "Debian 12 (Bookworm)" > logs/server2.log 2>&1 &
 PIDS+=($!)
 
-echo "[3/6] Iniciando Servidor 03 (VM: vm-servidor-03 @ 192.168.56.15:8003 | Ubuntu 20.04 LTS)..."
+echo "[3/8] Iniciando Servidor 03 (VM: vm-servidor-03 @ 192.168.56.15:8003 | Ubuntu 20.04 LTS)..."
 "$PYTHON" server/app.py --port 8003 --server-id server-03 --db-path databases/server3.db --vm-name vm-servidor-03 --vm-ip 192.168.56.15 --vm-os "Ubuntu 20.04 LTS (Focal)" > logs/server3.log 2>&1 &
 PIDS+=($!)
 
-echo "[4/6] Iniciando Servidor 04 Reserva (VM: vm-servidor-04 @ 192.168.56.16:8004 | Debian 12 Bookworm) [Warm Standby]..."
+echo "[4/8] Iniciando Servidor 04 Reserva (VM: vm-servidor-04 @ 192.168.56.16:8004 | Debian 12 Bookworm) [Warm Standby]..."
 "$PYTHON" server/app.py --port 8004 --server-id server-04 --db-path databases/server4.db --vm-name vm-servidor-04 --vm-ip 192.168.56.16 --vm-os "Debian 12 (Bookworm)" > logs/server4.log 2>&1 &
 PIDS+=($!)
 
 sleep 1
 
 # ── Iniciar Balanceador de Carga ───────────────────────────────
-echo "[5/6] Iniciando Load Balancer Round Robin com Replicação Fanout (:8000)..."
+echo "[5/8] Iniciando Load Balancer Round Robin com Replicação Fanout (:8000)..."
 "$PYTHON" load_balancer/balancer.py --port 8000 \
     --servidores http://localhost:8001,http://localhost:8002,http://localhost:8003 \
     --servidores-reserva http://localhost:8004 \
@@ -149,11 +158,34 @@ sleep 1
 
 # ── Iniciar Monitor / Interface Visual ─────────────────────────
 PORTA_MONITOR="${PORT:-5000}"
-echo "[6/6] Iniciando Monitor e Interface Visual (:$PORTA_MONITOR)..."
+echo "[6/8] Iniciando Monitor e Interface Visual (:$PORTA_MONITOR)..."
 "$PYTHON" visualizacao/monitor.py --port "$PORTA_MONITOR" > logs/monitor.log 2>&1 &
 PIDS+=($!)
 
+# ── Iniciar Coordenador Central C1000K ─────────────────────────
+echo "[7/8] Iniciando Coordenador Central C1000K (:8900)..."
+PYTHONPATH="$DIR:$PYTHONPATH" "$PYTHON" -m uvicorn benchmark_c1000k.coordenador.app:app --host 0.0.0.0 --port 8900 > logs/c1000k_coordenador.log 2>&1 &
+PIDS+=($!)
+
 sleep 1.5
+
+# ── Iniciar Agentes Distribuídos C1000K em Standby ─────────────
+if [ "$NUM_AGENTES_C1000K" -gt 0 ]; then
+    echo "[8/8] Iniciando $NUM_AGENTES_C1000K Agentes Distribuídos C1000K em Standby..."
+    for i in $(seq 1 "$NUM_AGENTES_C1000K"); do
+        IP="127.0.0.$i"
+        AG_ID="agente-local-$(printf "%02d" $i)"
+        PYTHONPATH="$DIR:$PYTHONPATH" "$PYTHON" benchmark_c1000k/agentes/python_async/agente.py \
+            --coordenador "http://localhost:8900" \
+            --id "$AG_ID" \
+            --ip "$IP" \
+            --modo "http1000k" > "logs/${AG_ID}.log" 2>&1 &
+        PIDS+=($!)
+    done
+    echo "  ✓ $NUM_AGENTES_C1000K Agentes C1000K conectados ao Coordenador e prontos para teste!"
+else
+    echo "[8/8] Agentes C1000K locais desativados via flag (--sem-agentes)."
+fi
 
 # ── Middleware Apache Kafka / MOM Enterprise ───────────────────
 if [ "$MODO_MIDDLEWARE" = "kafka" ]; then
@@ -261,6 +293,10 @@ else
 fi
 
 echo "  ⚖️  Load Balancer (API)    : http://$IP_LOCAL:8000"
+echo "  🌐 Coordenador C1000K      : http://$IP_LOCAL:8900"
+if [ "$NUM_AGENTES_C1000K" -gt 0 ]; then
+    echo "  🤖 Agentes C1000K          : $NUM_AGENTES_C1000K agentes ativos em standby"
+fi
 echo "  🏥 Servidor 01 (:8001)     : http://$IP_LOCAL:8001 (VM: vm-servidor-01 | 192.168.56.13)"
 echo "  🏥 Servidor 02 (:8002)     : http://$IP_LOCAL:8002 (VM: vm-servidor-02 | 192.168.56.14)"
 echo "  🏥 Servidor 03 (:8003)     : http://$IP_LOCAL:8003 (VM: vm-servidor-03 | 192.168.56.15)"
